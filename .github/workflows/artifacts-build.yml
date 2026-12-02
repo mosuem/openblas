@@ -1,8 +1,20 @@
-# NOTE: This workflow has not been executed end-to-end yet. It documents the
-# intended 11-target build matrix and release flow; the upstream source
-# checkout and per-target build recipes still need to be completed and
-# validated before the first release tag is pushed.
 name: Build and Release OpenBLAS Prebuilt Artifacts
+
+# Builds the 22 prebuilt release artifacts (11 targets x {OpenBLAS, LAPACKE})
+# consumed by the default `fetch` build mode of hook/build.dart, from a pinned,
+# checksum-verified upstream OpenBLAS source release.
+#
+# - Pushing a `v*` tag builds, smoke-tests and publishes the GitHub Release.
+# - `workflow_dispatch` builds and smoke-tests everything; it only publishes a
+#   release when the `publish` input is set.
+#
+# Per target, two shared libraries are produced:
+#   libopenblas  BLAS + CBLAS + LAPACK (C_LAPACK, no Fortran) + thread control.
+#   liblapacke   The LAPACKE C interface (lapack-netlib/LAPACKE from the same
+#                OpenBLAS source tree), linked against libopenblas by its
+#                canonical name (DT_NEEDED libopenblas.so / @rpath/libopenblas.dylib
+#                / openblas.dll) with an $ORIGIN / @loader_path rpath, mirroring
+#                the usual Linux distribution layout.
 
 on:
   push:
@@ -11,291 +23,446 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and attach artifacts to'
+        description: 'Release tag to attach artifacts to (only used when publish is true)'
         required: false
         default: 'v0.1.0'
+      publish:
+        description: 'Publish (create or update) the GitHub Release'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
 
+env:
+  OPENBLAS_VERSION: '0.3.34'
+  OPENBLAS_SHA256: 'cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed'
+  # Shared OpenBLAS configuration for every target: no Fortran compiler
+  # (LAPACK is built from its C translation), 32-bit integer interface,
+  # pthread/Win32 threading with up to 64 threads, LAPACKE built separately.
+  OPENBLAS_MAKE_FLAGS: >-
+    NOFORTRAN=1 C_LAPACK=1 NO_LAPACKE=1 INTERFACE64=0 BINARY=64
+    USE_THREAD=1 USE_OPENMP=0 NUM_THREADS=64 USE_LOCKING=1
+    FIXED_LIBNAME=1 NO_AFFINITY=1
+
 jobs:
   build-linux:
-    name: Build Linux (${{ matrix.arch }})
+    name: Build linux-${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: x64
+            target_key: linux-x64
             runner: ubuntu-24.04
-            target_flag: -DTARGET=CORE2
-            make_target: TARGET=CORE2
+            image: quay.io/pypa/manylinux_2_28_x86_64
+            arch_flags: DYNAMIC_ARCH=1 TARGET=PRESCOTT
             openblas_out: libopenblas-linux-x64.so
             lapacke_out: liblapacke-linux-x64.so
           - arch: arm64
+            target_key: linux-arm64
             runner: ubuntu-24.04-arm
-            target_flag: -DTARGET=ARMV8
-            make_target: TARGET=ARMV8
+            image: quay.io/pypa/manylinux_2_28_aarch64
+            arch_flags: DYNAMIC_ARCH=1 TARGET=ARMV8
             openblas_out: libopenblas-linux-arm64.so
             lapacke_out: liblapacke-linux-arm64.so
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build prerequisites
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake gfortran ninja-build git
+      - name: Download and verify OpenBLAS sources
+        run: bash .github/scripts/fetch_openblas.sh openblas-src
 
-      - name: Build OpenBLAS and LAPACKE shared libraries
+      - name: Build OpenBLAS and LAPACKE (manylinux_2_28 container)
         run: |
-          cmake -S openblas-src -B build-linux-${{ matrix.arch }} -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DBUILD_WITHOUT_LAPACK=OFF \
-            -DC_LAPACK=ON \
-            -DNOFORTRAN=1 \
-            -DINTERFACE64=0 \
-            -DUSE_LOCKING=1 \
-            ${{ matrix.target_flag }}
-          make -C openblas-src NOFORTRAN=1 INTERFACE64=0 USE_LOCKING=1 ${{ matrix.make_target }}
-          mkdir -p artifacts
-          cp openblas-src/libopenblas.so "artifacts/${{ matrix.openblas_out }}"
-          cp "build-linux-${{ matrix.arch }}/lib/liblapacke.so" "artifacts/${{ matrix.lapacke_out }}"
+          docker run --rm -v "$PWD:/work" -w /work "${{ matrix.image }}" \
+            bash .github/scripts/build_linux.sh openblas-src artifacts \
+            "${{ matrix.target_key }}" ${OPENBLAS_MAKE_FLAGS} ${{ matrix.arch_flags }}
+          sudo chown -R "$(id -u):$(id -g)" artifacts openblas-src
 
-      - name: Upload Linux artifacts
+      - name: Check exported symbols and linkage
+        env:
+          MAX_GLIBC: '2.28'
+        run: |
+          bash .github/scripts/check_artifacts.sh elf \
+            "artifacts/${{ matrix.openblas_out }}" "artifacts/${{ matrix.lapacke_out }}"
+
+      - name: Smoke test (load side by side under canonical names)
+        run: |
+          mkdir -p smoke
+          cp "artifacts/${{ matrix.openblas_out }}" smoke/libopenblas.so
+          cp "artifacts/${{ matrix.lapacke_out }}" smoke/liblapacke.so
+          gcc -O1 -o smoke_test .github/scripts/smoke_test.c -ldl -lm
+          ./smoke_test "$PWD/smoke"
+          OPENBLAS_NUM_THREADS=1 ./smoke_test "$PWD/smoke"
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: linux-${{ matrix.arch }}
+          name: ${{ matrix.target_key }}
           path: artifacts/*
           if-no-files-found: error
 
   build-macos:
-    name: Build macOS (${{ matrix.arch }})
-    runs-on: macos-14
+    name: Build macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: arm64
-            osx_arch: arm64
-            target: ARMV8
+            target_key: macos-arm64
+            runner: macos-15
+            deployment_target: '11.0'
+            arch_flags: DYNAMIC_ARCH=1 TARGET=ARMV8
             openblas_out: libopenblas-macos-arm64.dylib
             lapacke_out: liblapacke-macos-arm64.dylib
           - arch: x64
-            osx_arch: x86_64
-            target: CORE2
+            target_key: macos-x64
+            runner: macos-15-intel
+            deployment_target: '10.15'
+            arch_flags: DYNAMIC_ARCH=1 TARGET=PRESCOTT
             openblas_out: libopenblas-macos-x64.dylib
             lapacke_out: liblapacke-macos-x64.dylib
-
+    env:
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake
-        run: brew install cmake ninja
+      - name: Download and verify OpenBLAS sources
+        run: bash .github/scripts/fetch_openblas.sh openblas-src
 
-      - name: Build OpenBLAS and LAPACKE dynamic libraries
+      - name: Build OpenBLAS and LAPACKE
         run: |
-          cmake -S openblas-src -B build-macos-${{ matrix.arch }} -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DBUILD_SHARED_LIBS=ON \
-            -DC_LAPACK=ON \
-            -DNOFORTRAN=1 \
-            -DINTERFACE64=0 \
-            -DUSE_LOCKING=1 \
-            -DTARGET=${{ matrix.target }}
-          cmake --build build-macos-${{ matrix.arch }} --parallel
-          mkdir -p artifacts
-          cp "build-macos-${{ matrix.arch }}/lib/libopenblas.dylib" "artifacts/${{ matrix.openblas_out }}"
-          cp "build-macos-${{ matrix.arch }}/lib/liblapacke.dylib" "artifacts/${{ matrix.lapacke_out }}"
-          install_name_tool -id "@rpath/${{ matrix.openblas_out }}" "artifacts/${{ matrix.openblas_out }}"
-          install_name_tool -id "@rpath/${{ matrix.lapacke_out }}" "artifacts/${{ matrix.lapacke_out }}"
+          bash .github/scripts/build_apple.sh openblas-src artifacts \
+            "${{ matrix.target_key }}" clang "" \
+            ${OPENBLAS_MAKE_FLAGS} ${{ matrix.arch_flags }}
 
-      - name: Upload macOS artifacts
+      - name: Check exported symbols and linkage
+        run: |
+          bash .github/scripts/check_artifacts.sh macho \
+            "artifacts/${{ matrix.openblas_out }}" "artifacts/${{ matrix.lapacke_out }}"
+
+      - name: Smoke test (load side by side under canonical names)
+        run: |
+          mkdir -p smoke
+          cp "artifacts/${{ matrix.openblas_out }}" smoke/libopenblas.dylib
+          cp "artifacts/${{ matrix.lapacke_out }}" smoke/liblapacke.dylib
+          clang -O1 -o smoke_test .github/scripts/smoke_test.c
+          ./smoke_test "$PWD/smoke"
+          OPENBLAS_NUM_THREADS=1 ./smoke_test "$PWD/smoke"
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
-          path: artifacts/*
-          if-no-files-found: error
-
-  build-windows:
-    name: Build Windows (${{ matrix.arch }})
-    runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            target: CORE2
-            msys_env: mingw64
-            openblas_out: openblas-windows-x64.dll
-            lapacke_out: lapacke-windows-x64.dll
-          - arch: arm64
-            target: ARMV8
-            msys_env: clangarm64
-            openblas_out: openblas-windows-arm64.dll
-            lapacke_out: lapacke-windows-arm64.dll
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup MSYS2 toolchain
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: ${{ matrix.msys_env }}
-          update: true
-          install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-gcc-fortran
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-
-      - name: Build OpenBLAS and LAPACKE DLLs with CMAKE
-        shell: msys2 {0}
-        run: |
-          cmake -S openblas-src -B build-win-${{ matrix.arch }} -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DC_LAPACK=ON \
-            -DNOFORTRAN=1 \
-            -DINTERFACE64=0 \
-            -DUSE_LOCKING=1 \
-            -DTARGET=${{ matrix.target }}
-          cmake --build build-win-${{ matrix.arch }} --parallel
-          mkdir -p artifacts
-          cp "build-win-${{ matrix.arch }}/bin/libopenblas.dll" "artifacts/${{ matrix.openblas_out }}"
-          cp "build-win-${{ matrix.arch }}/bin/liblapacke.dll" "artifacts/${{ matrix.lapacke_out }}"
-
-      - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-${{ matrix.arch }}
-          path: artifacts/*
-          if-no-files-found: error
-
-  build-android:
-    name: Build Android (${{ matrix.arch }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            abi: arm64-v8a
-            target: ARMV8
-            openblas_out: libopenblas-android-arm64.so
-            lapacke_out: liblapacke-android-arm64.so
-          - arch: x64
-            abi: x86_64
-            target: CORE2
-            openblas_out: libopenblas-android-x64.so
-            lapacke_out: liblapacke-android-x64.so
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Android NDK and CMake
-        uses: nttld/setup-ndk@v1
-        id: setup-ndk
-        with:
-          ndk-version: r27c
-
-      - name: Cross-compile OpenBLAS and LAPACKE for Android
-        run: |
-          cmake -S openblas-src -B build-android-${{ matrix.arch }} \
-            -DCMAKE_TOOLCHAIN_FILE="${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=${{ matrix.abi }} \
-            -DANDROID_PLATFORM=android-24 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DC_LAPACK=ON \
-            -DNOFORTRAN=1 \
-            -DINTERFACE64=0 \
-            -DUSE_LOCKING=1 \
-            -DTARGET=${{ matrix.target }}
-          cmake --build build-android-${{ matrix.arch }} --parallel
-          mkdir -p artifacts
-          cp "build-android-${{ matrix.arch }}/lib/libopenblas.so" "artifacts/${{ matrix.openblas_out }}"
-          cp "build-android-${{ matrix.arch }}/lib/liblapacke.so" "artifacts/${{ matrix.lapacke_out }}"
-
-      - name: Upload Android artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-${{ matrix.arch }}
+          name: ${{ matrix.target_key }}
           path: artifacts/*
           if-no-files-found: error
 
   build-ios:
-    name: Build iOS (${{ matrix.variant }})
-    runs-on: macos-14
+    name: Build ${{ matrix.target_key }}
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - variant: ios-arm64
-            sysroot: iphoneos
-            osx_arch: arm64
-            target: ARMV8
+          - target_key: ios-arm64
+            sdk: iphoneos
+            triple: arm64-apple-ios13.0
+            arch_flags: TARGET=ARMV8
             openblas_out: libopenblas-ios-arm64.dylib
             lapacke_out: liblapacke-ios-arm64.dylib
-          - variant: ios-arm64-sim
-            sysroot: iphonesimulator
-            osx_arch: arm64
-            target: ARMV8
+          - target_key: ios-arm64-sim
+            sdk: iphonesimulator
+            triple: arm64-apple-ios13.0-simulator
+            arch_flags: TARGET=ARMV8
             openblas_out: libopenblas-ios-arm64-sim.dylib
             lapacke_out: liblapacke-ios-arm64-sim.dylib
-          - variant: ios-x64-sim
-            sysroot: iphonesimulator
-            osx_arch: x86_64
-            target: CORE2
+          - target_key: ios-x64-sim
+            sdk: iphonesimulator
+            triple: x86_64-apple-ios13.0-simulator
+            arch_flags: TARGET=CORE2
             openblas_out: libopenblas-ios-x64-sim.dylib
             lapacke_out: liblapacke-ios-x64-sim.dylib
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake
-        run: brew install cmake ninja
+      - name: Download and verify OpenBLAS sources
+        run: bash .github/scripts/fetch_openblas.sh openblas-src
 
-      - name: Cross-compile OpenBLAS and LAPACKE for iOS
+      - name: Cross-compile OpenBLAS and LAPACKE
         run: |
-          SDK_PATH="$(xcrun --sdk ${{ matrix.sysroot }} --show-sdk-path)"
-          cmake -S openblas-src -B build-${{ matrix.variant }} -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT="${SDK_PATH}" \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DC_LAPACK=ON \
-            -DNOFORTRAN=1 \
-            -DINTERFACE64=0 \
-            -DUSE_LOCKING=1 \
-            -DTARGET=${{ matrix.target }}
-          cmake --build build-${{ matrix.variant }} --parallel
-          mkdir -p artifacts
-          cp "build-${{ matrix.variant }}/lib/libopenblas.dylib" "artifacts/${{ matrix.openblas_out }}"
-          cp "build-${{ matrix.variant }}/lib/liblapacke.dylib" "artifacts/${{ matrix.lapacke_out }}"
-          install_name_tool -id "@rpath/${{ matrix.openblas_out }}" "artifacts/${{ matrix.openblas_out }}"
-          install_name_tool -id "@rpath/${{ matrix.lapacke_out }}" "artifacts/${{ matrix.lapacke_out }}"
+          SDK_PATH="$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-path)"
+          CLANG="$(xcrun --sdk ${{ matrix.sdk }} --find clang)"
+          bash .github/scripts/build_apple.sh openblas-src artifacts \
+            "${{ matrix.target_key }}" "${CLANG}" \
+            "-target ${{ matrix.triple }} -isysroot ${SDK_PATH}" \
+            ${OPENBLAS_MAKE_FLAGS} ${{ matrix.arch_flags }} \
+            HOSTCC=clang CROSS=1
 
-      - name: Upload iOS artifacts
+      - name: Check exported symbols and linkage
+        run: |
+          bash .github/scripts/check_artifacts.sh macho \
+            "artifacts/${{ matrix.openblas_out }}" "artifacts/${{ matrix.lapacke_out }}"
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.variant }}
+          name: ${{ matrix.target_key }}
           path: artifacts/*
           if-no-files-found: error
 
-  release:
-    name: Verify Checksums and Publish GitHub Release
+  build-android:
+    name: Build android-${{ matrix.arch }}
     runs-on: ubuntu-24.04
-    needs: [build-linux, build-macos, build-windows, build-android, build-ios]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target_key: android-arm64
+            clang_triple: aarch64-linux-android21
+            arch_flags: DYNAMIC_ARCH=1 TARGET=ARMV8
+            openblas_out: libopenblas-android-arm64.so
+            lapacke_out: liblapacke-android-arm64.so
+          - arch: x64
+            target_key: android-x64
+            clang_triple: x86_64-linux-android21
+            arch_flags: DYNAMIC_ARCH=1 TARGET=PRESCOTT
+            openblas_out: libopenblas-android-x64.so
+            lapacke_out: liblapacke-android-x64.so
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Download and verify OpenBLAS sources
+        run: bash .github/scripts/fetch_openblas.sh openblas-src
+
+      - name: Cross-compile OpenBLAS and LAPACKE
+        env:
+          NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          TC="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          # 16 KB page alignment is required for Android 15+ devices.
+          LDFLAGS_16K="-Wl,-z,max-page-size=16384"
+          # Run the phases sequentially: they all update libopenblas.a.
+          for phase in libs netlib shared; do
+            make -C openblas-src -j"$(nproc)" \
+              CC="${TC}/${{ matrix.clang_triple }}-clang" \
+              AR="${TC}/llvm-ar" RANLIB="${TC}/llvm-ranlib" HOSTCC=gcc CROSS=1 \
+              LDFLAGS="${LDFLAGS_16K}" \
+              ${OPENBLAS_MAKE_FLAGS} ${{ matrix.arch_flags }} \
+              "${phase}"
+          done
+          mkdir -p artifacts stage
+          cp openblas-src/libopenblas.so stage/libopenblas.so
+          CC="${TC}/${{ matrix.clang_triple }}-clang" \
+          EXTRA_LDFLAGS="${LDFLAGS_16K}" \
+            bash .github/scripts/build_lapacke.sh openblas-src stage android \
+            "artifacts/${{ matrix.lapacke_out }}"
+          cp stage/libopenblas.so "artifacts/${{ matrix.openblas_out }}"
+          "${TC}/llvm-strip" --strip-unneeded artifacts/*.so
+          ls -la artifacts
+
+      - name: Check exported symbols and linkage
+        env:
+          NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+          PAGE_ALIGN: '16384'
+        run: |
+          TC="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          NM="${TC}/llvm-nm" READELF="${TC}/llvm-readelf" \
+            bash .github/scripts/check_artifacts.sh elf \
+            "artifacts/${{ matrix.openblas_out }}" "artifacts/${{ matrix.lapacke_out }}"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target_key }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  build-windows:
+    name: Build windows-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target_key: windows-x64
+            runner: windows-2022
+            msystem: UCRT64
+            cmake_arch_flags: -DDYNAMIC_ARCH=ON -DTARGET=PRESCOTT
+            openblas_out: openblas-windows-x64.dll
+            lapacke_out: lapacke-windows-x64.dll
+          - arch: arm64
+            target_key: windows-arm64
+            runner: windows-11-arm
+            msystem: CLANGARM64
+            cmake_arch_flags: -DTARGET=ARMV8
+            openblas_out: openblas-windows-arm64.dll
+            lapacke_out: lapacke-windows-arm64.dll
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 MinGW toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: make perl curl
+          pacboy: >-
+            cc:p
+            cmake:p
+            ninja:p
+
+      - name: Download and verify OpenBLAS sources
+        run: bash .github/scripts/fetch_openblas.sh openblas-src
+
+      - name: Build OpenBLAS DLL with CMAKE (C_LAPACK, no Fortran)
+        run: |
+          cmake -S openblas-src -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_STATIC_LIBS=OFF \
+            -DBUILD_TESTING=OFF \
+            -DBUILD_WITHOUT_LAPACKE=ON \
+            -DC_LAPACK=ON \
+            -DNOFORTRAN=1 \
+            -DINTERFACE64=0 \
+            -DUSE_THREAD=1 \
+            -DNUM_THREADS=64 \
+            -DUSE_LOCKING=1 \
+            -DFIXED_LIBNAME=ON \
+            -DCMAKE_SHARED_LIBRARY_PREFIX= \
+            -DCMAKE_SHARED_LINKER_FLAGS="-static" \
+            ${{ matrix.cmake_arch_flags }}
+          cmake --build build --parallel
+          find build -iname '*openblas*.dll*'
+
+      - name: Build LAPACKE DLL
+        run: |
+          mkdir -p artifacts stage
+          cp "$(find build -name openblas.dll | head -n1)" stage/openblas.dll
+          cp "$(find build -name libopenblas.dll.a | head -n1)" stage/libopenblas.dll.a
+          CC=cc EXTRA_LDFLAGS="-static" \
+            bash .github/scripts/build_lapacke.sh openblas-src stage windows \
+            "artifacts/${{ matrix.lapacke_out }}"
+          cp stage/openblas.dll "artifacts/${{ matrix.openblas_out }}"
+          strip --strip-unneeded artifacts/*.dll
+          ls -la artifacts
+
+      - name: Check exported symbols and linkage
+        run: |
+          bash .github/scripts/check_artifacts.sh pe \
+            "artifacts/${{ matrix.openblas_out }}" "artifacts/${{ matrix.lapacke_out }}"
+
+      - name: Smoke test (load side by side under canonical names)
+        run: |
+          mkdir -p smoke
+          cp "artifacts/${{ matrix.openblas_out }}" smoke/openblas.dll
+          cp "artifacts/${{ matrix.lapacke_out }}" smoke/lapacke.dll
+          cc -O1 -o smoke_test.exe .github/scripts/smoke_test.c
+          ./smoke_test.exe "$(cygpath -w "$PWD/smoke")"
+          OPENBLAS_NUM_THREADS=1 ./smoke_test.exe "$(cygpath -w "$PWD/smoke")"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target_key }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  # Runs the package example (solve, gemm, cholesky, eigh, svd, lstsq) through
+  # the real Dart native-assets build hook in `local` mode against the freshly
+  # built artifacts on every runner that can execute them.
+  dart-smoke:
+    name: Dart smoke test ${{ matrix.target_key }}
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target_key: linux-x64
+            runner: ubuntu-24.04
+          - target_key: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target_key: macos-arm64
+            runner: macos-15
+          - target_key: macos-x64
+            runner: macos-15-intel
+          - target_key: windows-x64
+            runner: windows-2022
+          - target_key: windows-arm64
+            runner: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: openblas
+
+      - name: Download ${{ matrix.target_key }} artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.target_key }}
+          path: prebuilt
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Run example through the build hook (local mode)
+        run: |
+          ls -la prebuilt
+          root="$PWD"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then root="$(cygpath -m "$PWD")"; fi
+          mkdir -p consumer/bin
+          cp openblas/example/openblas_example.dart consumer/bin/main.dart
+          cat > consumer/pubspec.yaml <<EOF
+          name: openblas_consumer_smoke
+          publish_to: none
+          environment:
+            sdk: '>=3.10.0 <4.0.0'
+          dependencies:
+            openblas:
+              path: ${root}/openblas
+          hooks:
+            user_defines:
+              openblas:
+                buildMode: local
+                localPath: ${root}/prebuilt
+          EOF
+          cd consumer
+          dart pub get
+          dart run bin/main.dart | tee output.txt
+          grep -F 'solve(A, b)      = [2.0, 3.0]' output.txt
+          grep -F 'gemm(A, A)       = [10.0, 5.0, 5.0, 5.0]' output.txt
+          grep -F 'singular solve' output.txt
+
+  release:
+    name: Verify checksums and publish GitHub Release
+    runs-on: ubuntu-24.04
+    needs: [build-linux, build-macos, build-ios, build-android, build-windows, dart-smoke]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -334,23 +501,39 @@ jobs:
             liblapacke-ios-x64-sim.dylib
           )
           for artifact in "${EXPECTED[@]}"; do
-            test -f "${artifact}"
+            test -s "${artifact}" || { echo "missing ${artifact}"; exit 1; }
           done
+          actual="$(ls | LC_ALL=C sort)"
+          wanted="$(printf '%s\n' "${EXPECTED[@]}" | LC_ALL=C sort)"
+          if [[ "$actual" != "$wanted" ]]; then
+            echo "Unexpected release asset set:"; diff <(echo "$wanted") <(echo "$actual") || true
+            exit 1
+          fi
           sha256sum "${EXPECTED[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Setup Dart SDK for manifest verification
         uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
 
-      - name: Regenerate and verify hashes.dart
+      - name: Regenerate hashes.dart from the built artifacts
         env:
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           dart pub get
-          dart run tool/regenerate_hashes.dart --dir release-assets --version "${RELEASE_TAG}"
+          dart run tool/regenerate_hashes.dart --dir release-assets \
+            --version "${RELEASE_TAG}" --output hashes.generated.dart
+          cat hashes.generated.dart
+
+      - name: Upload generated hashes.dart
+        uses: actions/upload-artifact@v4
+        with:
+          name: hashes-dart
+          path: hashes.generated.dart
 
       - name: Create or update GitHub Release
+        if: github.ref_type == 'tag' || inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -358,5 +541,7 @@ jobs:
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" release-assets/* --clobber
           else
-            gh release create "${RELEASE_TAG}" release-assets/* --title "${RELEASE_TAG}" --generate-notes
+            gh release create "${RELEASE_TAG}" release-assets/* \
+              --title "${RELEASE_TAG}" \
+              --notes "Prebuilt OpenBLAS ${OPENBLAS_VERSION} (BLAS, CBLAS, LAPACK via C_LAPACK) and LAPACKE shared libraries for the openblas Dart package. Verify downloads against SHA256SUMS.txt."
           fi
