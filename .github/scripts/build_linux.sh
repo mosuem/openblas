@@ -18,8 +18,8 @@ out_dir="$(cd "$out_dir" && pwd)"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 jobs="$(getconf _NPROCESSORS_ONLN)"
 
-gcc --version | head -n1
-ldd --version | head -n1
+gcc --version 2>&1 | sed -n 1p
+ldd --version 2>&1 | sed -n 1p
 
 # Run the phases sequentially: they all update libopenblas.a.
 make -C "$src_dir" -j"$jobs" "$@" libs

@@ -24,15 +24,22 @@ out_dir="$(cd "$out_dir" && pwd)"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 jobs="$(sysctl -n hw.ncpu)"
 
+# OpenBLAS derives AR/RANLIB from CC and mishandles compilers with embedded
+# flags, so wrap the cross compiler in a flag-free script and pass the
+# archiver tools explicitly.
 full_cc="$cc"
+wrapper_dir="$(mktemp -d)"
 if [[ -n "$cc_flags" ]]; then
-  full_cc="$cc $cc_flags"
+  full_cc="${wrapper_dir}/cc-wrapper"
+  printf '#!/bin/sh\nexec %s %s "$@"\n' "$cc" "$cc_flags" >"$full_cc"
+  chmod +x "$full_cc"
 fi
+tools=(AR="$(xcrun --find ar)" RANLIB="$(xcrun --find ranlib)")
 
 # Run the phases sequentially: they all update libopenblas.a.
-make -C "$src_dir" -j"$jobs" CC="$full_cc" "$@" libs
-make -C "$src_dir" -j"$jobs" CC="$full_cc" "$@" netlib
-make -C "$src_dir" -j"$jobs" CC="$full_cc" "$@" shared
+for phase in libs netlib shared; do
+  make -C "$src_dir" -j"$jobs" CC="$full_cc" "${tools[@]}" "$@" "$phase"
+done
 
 test -f "$src_dir/libopenblas.dylib"
 stage="$(mktemp -d)"
@@ -48,5 +55,5 @@ for lib in libopenblas liblapacke; do
   codesign --force --sign - "$stage/${lib}.dylib"
   cp "$stage/${lib}.dylib" "$out_dir/${lib}-${target_key}.dylib"
 done
-rm -rf "$stage"
+rm -rf "$stage" "$wrapper_dir"
 ls -la "$out_dir"

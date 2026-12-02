@@ -43,7 +43,6 @@ openblas_required=(
   cblas_daxpy cblas_dgemv cblas_dtrsm cblas_idamax
   openblas_get_config openblas_get_corename openblas_get_num_procs
   openblas_get_num_threads openblas_get_parallel openblas_set_num_threads
-  openblas_set_num_threads_local
   dgesv_ dgetrf_ dpotrf_ dsyevd_ dgesdd_ zheevd_
 )
 lapacke_required=(
