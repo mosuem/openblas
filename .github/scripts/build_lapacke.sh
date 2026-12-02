@@ -121,6 +121,12 @@ case "$platform" in
       $EXTRA_CFLAGS $EXTRA_LDFLAGS
     ;;
   windows)
+    # Native MinGW toolchains under MSYS2 need Windows-style paths.
+    if command -v cygpath >/dev/null 2>&1; then
+      lib_dir="$(cygpath -m "$lib_dir")"
+      out_file="$(cygpath -m "$out_file")"
+    fi
+    ls -la "$lib_dir"
     $CC -shared -o "$out_file" "@${objs_rsp}" \
       -L"$lib_dir" -lopenblas \
       -Wl,--export-all-symbols \
