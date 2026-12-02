@@ -334,13 +334,29 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: ${{ matrix.msystem }}
-          update: true
-          install: make perl curl
-          pacboy: >-
-            cc:p
-            cmake:p
-            ninja:p
-            tools:p
+          update: false
+
+      - name: Install MinGW toolchain packages
+        run: |
+          # On windows-11-arm (x86_64 MSYS2 emulation), initial gpg local key
+          # signing during pacman-key --populate can occasionally abort early,
+          # leaving repo signatures untrusted. Retry keyring setup if -Sy fails.
+          synced=0
+          for attempt in 1 2 3; do
+            if pacman --noconfirm -Sy; then
+              synced=1
+              break
+            fi
+            echo "pacman -Sy failed (attempt ${attempt}/3); rebuilding MSYS2 keyring..."
+            rm -rf /etc/pacman.d/gnupg
+            pacman-key --init
+            pacman-key --populate msys2
+          done
+          test "$synced" -eq 1
+          pacman --noconfirm -S --needed --overwrite '*' \
+            ca-certificates zstd make perl curl pactoys
+          pacboy --noconfirm -S --needed --overwrite '*' \
+            cc:p cmake:p ninja:p tools:p
 
       - name: Download and verify OpenBLAS sources
         run: bash .github/scripts/fetch_openblas.sh openblas-src

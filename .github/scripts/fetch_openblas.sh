@@ -45,3 +45,25 @@ if grep -q '^[[:space:]]*fprintf(stdout' "$sgelsd"; then
   fi
   echo "Removed stray SGELSD debug output from $sgelsd"
 fi
+
+# OpenBLAS 0.3.34 emits `.subsections_via_symbols` in x86/x86_64 Darwin
+# assembly while using ELF-style `.L*` local labels, which Apple's ld-prime
+# treats as subsection boundaries and deduplicates/prunes (upstream issue
+# #6089), causing cblas_dgemm crashes and wrong cblas_sasum results on macOS
+# x86_64. Match common_arm64.h by leaving EPILOGUE empty on Darwin.
+for hdr in "$dest/common_x86_64.h" "$dest/common_x86.h"; do
+  if [[ -f "$hdr" ]] && grep -q 'subsections_via_symbols' "$hdr"; then
+    sed -i.orig -E 's/^([[:space:]]*#define[[:space:]]+EPILOGUE)[[:space:]]+\.subsections_via_symbols[[:space:]]*$/\1/' "$hdr"
+    rm -f "${hdr}.orig"
+    if grep -n 'subsections_via_symbols' "$hdr"; then
+      echo "failed to remove .subsections_via_symbols from $hdr" >&2
+      exit 1
+    fi
+    echo "Removed .subsections_via_symbols from $hdr"
+  fi
+done
+if [[ -f "$dest/cpuid.S" ]] && grep -q 'subsections_via_symbols' "$dest/cpuid.S"; then
+  sed -i.orig -E '/^[[:space:]]*\.subsections_via_symbols[[:space:]]*$/d' "$dest/cpuid.S"
+  rm -f "$dest/cpuid.S.orig"
+  echo "Removed .subsections_via_symbols from $dest/cpuid.S"
+fi

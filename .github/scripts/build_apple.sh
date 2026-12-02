@@ -37,8 +37,15 @@ fi
 tools=(AR="$(xcrun --find ar)" RANLIB="$(xcrun --find ranlib)")
 
 # Run the phases sequentially: they all update libopenblas.a.
+# Pass -Wl,-no_deduplicate on the shared link as belt-and-suspenders against
+# Apple ld-prime deduplicating local labels in hand-written assembly kernels
+# (OpenBLAS upstream issue #6089).
 for phase in libs netlib shared; do
-  make -C "$src_dir" -j"$jobs" CC="$full_cc" "${tools[@]}" "$@" "$phase"
+  if [[ "$phase" == "shared" ]]; then
+    make -C "$src_dir" -j"$jobs" CC="$full_cc" "${tools[@]}" LDFLAGS="-Wl,-no_deduplicate" "$@" "$phase"
+  else
+    make -C "$src_dir" -j"$jobs" CC="$full_cc" "${tools[@]}" "$@" "$phase"
+  fi
 done
 
 test -f "$src_dir/libopenblas.dylib"
