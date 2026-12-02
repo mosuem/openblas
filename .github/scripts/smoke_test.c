@@ -16,7 +16,11 @@
 #include <string.h>
 
 #ifdef _WIN32
+#include <io.h>
 #include <windows.h>
+#define dup _dup
+#define dup2 _dup2
+#define fileno _fileno
 typedef HMODULE lib_t;
 static lib_t open_lib(const char *path) {
   /* Resolve dependencies from the DLL's own directory first. */
@@ -36,6 +40,7 @@ static void print_error(const char *what) {
 #define LAPACKE_NAME "lapacke.dll"
 #else
 #include <dlfcn.h>
+#include <unistd.h>
 typedef void *lib_t;
 static lib_t open_lib(const char *path) {
   return dlopen(path, RTLD_NOW | RTLD_LOCAL);
@@ -58,6 +63,8 @@ typedef double (*ddot_fn)(int, const double *, int, const double *, int);
 typedef void (*dgemm_fn)(int, int, int, int, int, int, double, const double *,
                          int, const double *, int, double, double *, int);
 typedef int (*dgesv_fn)(int, int, int, double *, int, int *, double *, int);
+typedef int (*sgelsd_fn)(int, int, int, int, float *, int, float *, int,
+                         float *, float, int *);
 typedef char *(*config_fn)(void);
 typedef int (*nthreads_fn)(void);
 
@@ -96,8 +103,10 @@ int main(int argc, char **argv) {
   config_fn corename = (config_fn)sym(cblas, "openblas_get_corename");
   nthreads_fn nthreads = (nthreads_fn)sym(cblas, "openblas_get_num_threads");
   dgesv_fn dgesv = (dgesv_fn)sym(lapacke, "LAPACKE_dgesv");
-  check(ddot && dgemm && config && corename && nthreads && dgesv,
-        "resolve cblas_ddot, cblas_dgemm, openblas_get_*, LAPACKE_dgesv");
+  sgelsd_fn sgelsd = (sgelsd_fn)sym(lapacke, "LAPACKE_sgelsd");
+  check(ddot && dgemm && config && corename && nthreads && dgesv && sgelsd,
+        "resolve cblas_ddot, cblas_dgemm, openblas_get_*, LAPACKE_dgesv, "
+        "LAPACKE_sgelsd");
   if (failures) return 1;
 
   printf("openblas_get_config: %s\n", config());
@@ -148,6 +157,27 @@ int main(int argc, char **argv) {
   check(info == 0 && fabs(sb[0] - 1) < 1e-12 && fabs(sb[1] - 2) < 1e-12 &&
             fabs(sb[2] - 3) < 1e-12,
         "LAPACKE_dgesv 3x3 solves to [1, 2, 3]");
+
+  /* Least squares fit y = 2 t + 1 (row-major), while capturing stdout to
+   * make sure the library itself never writes to it. */
+  float la[8] = {0, 1, 1, 1, 2, 1, 3, 1};
+  float lb[4] = {1, 3, 5, 7};
+  float sv[2];
+  int rank = 0;
+  FILE *capture = tmpfile();
+  fflush(stdout);
+  int saved_stdout = dup(fileno(stdout));
+  dup2(fileno(capture), fileno(stdout));
+  info = sgelsd(101, 4, 2, 1, la, 2, lb, 1, sv, -1.0f, &rank);
+  fflush(stdout);
+  dup2(saved_stdout, fileno(stdout));
+  fseek(capture, 0, SEEK_END);
+  long captured = ftell(capture);
+  fclose(capture);
+  check(info == 0 && rank == 2 && fabsf(lb[0] - 2) < 1e-4f &&
+            fabsf(lb[1] - 1) < 1e-4f,
+        "LAPACKE_sgelsd least squares fit gives slope 2, intercept 1");
+  check(captured == 0, "library writes nothing to stdout");
 
   if (failures) {
     printf("%d check(s) failed\n", failures);

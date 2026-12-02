@@ -30,3 +30,18 @@ rm -rf "$dest"
 mkdir -p "$dest"
 tar -xzf "$tarball" -C "$dest" --strip-components=1
 rm -f "$tarball"
+
+# OpenBLAS 0.3.34 ships leftover debug output in the C translation of SGELSD
+# (lapack-netlib/SRC/sgelsd.c, used with C_LAPACK=1): every call writes
+# "start of SGELSD" etc. to stdout. Replace those statements with no-ops
+# (`;` keeps any unbraced if-bodies valid) and verify none remain.
+sgelsd="$dest/lapack-netlib/SRC/sgelsd.c"
+if grep -q '^[[:space:]]*fprintf(stdout' "$sgelsd"; then
+  sed -i.orig -E 's/^([[:space:]]*)fprintf\(stdout,.*\);[[:space:]]*$/\1;/' "$sgelsd"
+  rm -f "$sgelsd.orig"
+  if grep -n '^[[:space:]]*fprintf(stdout' "$sgelsd"; then
+    echo "failed to remove debug output from $sgelsd" >&2
+    exit 1
+  fi
+  echo "Removed stray SGELSD debug output from $sgelsd"
+fi
