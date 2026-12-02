@@ -151,9 +151,15 @@ jobs:
           mkdir -p smoke
           cp "artifacts/${{ matrix.openblas_out }}" smoke/libopenblas.dylib
           cp "artifacts/${{ matrix.lapacke_out }}" smoke/liblapacke.dylib
-          clang -O1 -o smoke_test .github/scripts/smoke_test.c
-          ./smoke_test "$PWD/smoke"
-          OPENBLAS_NUM_THREADS=1 ./smoke_test "$PWD/smoke"
+          clang -g -O1 -o smoke_test .github/scripts/smoke_test.c
+          for threads in "" 1; do
+            if ! OPENBLAS_NUM_THREADS="${threads}" ./smoke_test "$PWD/smoke"; then
+              # Print a backtrace to make crashes debuggable.
+              OPENBLAS_NUM_THREADS="${threads}" lldb --batch -o run -k bt -k quit \
+                -- ./smoke_test "$PWD/smoke" || true
+              exit 1
+            fi
+          done
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

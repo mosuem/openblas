@@ -127,8 +127,10 @@ case "$platform" in
       out_file="$(cygpath -m "$out_file")"
     fi
     ls -la "$lib_dir"
+    # Link the import library by path: `-static` (used to avoid libgcc /
+    # winpthread DLL dependencies) disables the .dll.a search for -l.
     $CC -shared -o "$out_file" "@${objs_rsp}" \
-      -L"$lib_dir" -lopenblas \
+      "$lib_dir/libopenblas.dll.a" \
       -Wl,--export-all-symbols \
       -static-libgcc \
       $EXTRA_LDFLAGS

@@ -82,6 +82,8 @@ int main(int argc, char **argv) {
     fprintf(stderr, "usage: %s <dir>\n", argv[0]);
     return 2;
   }
+  /* Unbuffered so progress is visible even if a check crashes. */
+  setvbuf(stdout, NULL, _IONBF, 0);
   snprintf(lapacke_path, sizeof lapacke_path, "%s" SEP "%s", argv[1],
            LAPACKE_NAME);
   snprintf(cblas_path, sizeof cblas_path, "%s" SEP "%s", argv[1], CBLAS_NAME);
@@ -115,12 +117,14 @@ int main(int argc, char **argv) {
 
   double x[4] = {1, 2, 3, 4};
   double y[4] = {5, 6, 7, 8};
+  printf("calling cblas_ddot\n");
   check(ddot(4, x, 1, y, 1) == 70.0, "cblas_ddot([1..4],[5..8]) == 70");
 
   /* Row-major (101), no-trans (111): C = A(2x3) * B(3x2). */
   double a[6] = {1, 2, 3, 4, 5, 6};
   double b[6] = {7, 8, 9, 10, 11, 12};
   double c[4] = {0, 0, 0, 0};
+  printf("calling cblas_dgemm (small)\n");
   dgemm(101, 111, 111, 2, 2, 3, 1.0, a, 3, b, 2, 0.0, c, 2);
   check(c[0] == 58 && c[1] == 64 && c[2] == 139 && c[3] == 154,
         "cblas_dgemm 2x3 * 3x2");
@@ -134,6 +138,7 @@ int main(int argc, char **argv) {
     ma[i] = (double)(i % 7) - 3.0;
     mb[i] = (double)(i % 5) - 2.0;
   }
+  printf("calling cblas_dgemm (256)\n");
   dgemm(101, 111, 111, N, N, N, 1.0, ma, N, mb, N, 0.0, mc, N);
   int big_ok = 1;
   for (int i = 0; i < N && big_ok; i += 17) {
@@ -153,6 +158,7 @@ int main(int argc, char **argv) {
   double sb[3] = {4 * 1 + 1 * 2 + 2 * 3, 1 * 1 + 5 * 2 + 3 * 3,
                   2 * 1 + 3 * 2 + 6 * 3};
   int ipiv[3];
+  printf("calling LAPACKE_dgesv\n");
   int info = dgesv(101, 3, 1, sa, 3, ipiv, sb, 1);
   check(info == 0 && fabs(sb[0] - 1) < 1e-12 && fabs(sb[1] - 2) < 1e-12 &&
             fabs(sb[2] - 3) < 1e-12,
@@ -164,6 +170,7 @@ int main(int argc, char **argv) {
   float lb[4] = {1, 3, 5, 7};
   float sv[2];
   int rank = 0;
+  printf("calling LAPACKE_sgelsd\n");
   FILE *capture = tmpfile();
   fflush(stdout);
   int saved_stdout = dup(fileno(stdout));
