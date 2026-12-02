@@ -66,6 +66,30 @@ void main() {
 }
 ```
 
+## Benchmarks
+
+[`benchmark/RESULTS.md`](benchmark/RESULTS.md) compares this package's raw FFI
+bindings and high-level API (copying `Matrix.fromList` and zero-copy
+`Matrix.native` paths) against pub.dev `openblas` 0.1.0 and `ndarray`,
+pure-Dart baselines (plain loops and `ml_linalg`), and NumPy/SciPy, for
+gemm, gemv, dot, solve, Cholesky, SVD and symmetric eigendecomposition with
+1 and 8 threads. Every implementation's output is verified before it is
+timed. To reproduce (Linux, needs OpenBLAS/LAPACKE and Python with NumPy and
+SciPy):
+
+```sh
+benchmark/run.sh            # builds AOT runners, runs everything, writes RESULTS.md
+benchmark/run.sh --quick    # fast smoke run
+```
+
+In short: the zero-copy API path matches the raw `cblas_*`/`LAPACKE_*` calls
+for medium and large problems and adds well under a microsecond for tiny
+ones; single-threaded, both are on par with pub.dev `openblas` and NumPy
+(with 8 threads about 2x faster than pub.dev `openblas`, whose build caps
+threads at 4). The copying `Matrix.fromList` path pays noticeably for
+marshalling on memory-bound operations and with many threads. All
+BLAS-backed paths are one to two orders of magnitude faster than pure Dart.
+
 ## Testing and conformance
 
 `dart test` runs three layers:

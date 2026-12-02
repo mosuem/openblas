@@ -1,0 +1,12 @@
+name: bench_common
+description: Shared workloads, harness, checks and pure-Dart baselines for the openblas benchmarks.
+publish_to: none
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  ffi: ^2.2.0
+
+dev_dependencies:
+  lints: ^6.0.0

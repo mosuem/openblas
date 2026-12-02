@@ -1,0 +1,23 @@
+{
+  "_comment": "Single source of truth for benchmark sizes. Read by every Dart runner and by numpy_bench.py. Inputs are generated deterministically from (seed, index) with splitmix64, see common/lib/src/inputs.dart.",
+  "threads": [1, 8],
+  "ops": {
+    "dgemm": [8, 32, 64, 256, 1024, 2048],
+    "sgemm": [8, 64, 256, 1024, 2048],
+    "zgemm": [8, 64, 256, 512],
+    "dgemv": [8, 256, 1024, 4096],
+    "ddot": [8, 1000, 1000000, 10000000],
+    "dgesv": [8, 32, 256, 1024],
+    "dpotrf": [32, 256, 512],
+    "dgesdd": [32, 256, 512],
+    "dgesvd": [256, 512],
+    "dsyevd": [32, 256, 512]
+  },
+  "pure_dart_max_n": {
+    "dgemm": 1024,
+    "sgemm": 1024,
+    "zgemm": 256,
+    "dgesv": 1024,
+    "dpotrf": 512
+  }
+}

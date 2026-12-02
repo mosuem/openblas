@@ -1,0 +1,14 @@
+name: bench_pure
+description: Benchmark runner for pure-Dart baselines and package:ml_linalg.
+publish_to: none
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  bench_common:
+    path: ../common
+  ml_linalg: 13.13.0
+
+dev_dependencies:
+  lints: ^6.0.0

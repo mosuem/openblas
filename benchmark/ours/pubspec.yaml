@@ -1,0 +1,21 @@
+name: bench_ours
+description: Benchmark runner for this repository's openblas package (raw FFI and high-level API).
+publish_to: none
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  bench_common:
+    path: ../common
+  ffi: ^2.2.0
+  openblas:
+    path: ../..
+
+dev_dependencies:
+  lints: ^6.0.0
+
+hooks:
+  user_defines:
+    openblas:
+      buildMode: system
