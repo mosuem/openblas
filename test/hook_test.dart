@@ -592,7 +592,7 @@ void main() {
 
   group('Real hook/build.dart main — default fetch fail-closed & errors', () {
     test(
-      'omitted buildMode defaults to fetch and fails closed against pre-release hashes',
+      'omitted buildMode defaults to fetch and rejects bytes not matching pinned hashes',
       () async {
         final requestedPaths = <String>[];
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
