@@ -1,0 +1,14 @@
+# Tags used by the NumPy/SciPy differential conformance suite in
+# test/conformance/ (requires python3 with numpy and scipy; see README).
+tags:
+  tier1:
+    description: Core feature coverage against the reference oracle
+  tier2:
+    description: Boundary, layout, stride, and error-handling cases
+  tier3:
+    description: Pairwise cross-feature combinations
+  tier4:
+    description: End-to-end linear algebra scenarios
+    timeout: 4x
+
+timeout: 2x

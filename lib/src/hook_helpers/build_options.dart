@@ -163,18 +163,17 @@ final class OpenBlasBuildOptions {
         ),
       );
     }
-    final trimmed = raw.trim();
-    for (final mode in OpenBlasBuildMode.values) {
-      if (mode.name == trimmed) {
-        return mode;
-      }
-    }
-    final validModes = OpenBlasBuildMode.values.map((m) => m.name).join(', ');
-    throw FormatException(
-      _formatUsageError(
-        'Unsupported buildMode "$raw". Expected one of: $validModes.',
+    return switch (raw.trim()) {
+      'fetch' => OpenBlasBuildMode.fetch,
+      'system' => OpenBlasBuildMode.system,
+      'local' => OpenBlasBuildMode.local,
+      _ => throw FormatException(
+        _formatUsageError(
+          'Unsupported buildMode "$raw". Expected one of: '
+          '${OpenBlasBuildMode.values.map((m) => m.name).join(', ')}.',
+        ),
       ),
-    );
+    };
   }
 
   static String? _readOptionalString(HookInputUserDefines defines, String key) {

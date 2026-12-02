@@ -19,7 +19,31 @@ Configured under `hooks.user_defines.openblas`:
 - `system`: Dynamically loads system `openblas` / `lapacke` libraries (`DynamicLoadingSystem`).
 - `local`: Bundles local libraries specified via `localOpenblasPath` / `localLapackePath` or `localPath`.
 
+### Using a system install
+
+```yaml
+# pubspec.yaml of the application (or workspace root)
+hooks:
+  user_defines:
+    openblas:
+      buildMode: system
+      # Optional overrides (library name or absolute path), e.g. Homebrew:
+      # cblasLibrary: /opt/homebrew/opt/openblas/lib/libopenblas.dylib
+      # lapackeLibrary: /opt/homebrew/opt/openblas/lib/libopenblas.dylib
+```
+
+## Status
+
+Pre-release. Prebuilt binaries for the default `fetch` mode have **not** been
+published yet (`lib/src/hook_helpers/hashes.dart` still holds placeholder
+digests, so `fetch` fails closed). Until a release is cut, use `system` or
+`local` mode.
+
 ## Example
+
+See [`example/openblas_example.dart`](example/openblas_example.dart) for a
+runnable tour (`dart run example/openblas_example.dart`).
+
 
 ```dart
 import 'dart:typed_data';
@@ -35,4 +59,25 @@ void main() {
   final x = solve(a, b);
   print(x.toList()); // [2.0, 3.0]
 }
+```
+
+## Testing and conformance
+
+`dart test` runs three layers:
+
+- `test/hook_test.dart`: build-hook modes, download/caching, SHA-256 checks.
+- `test/ffi_smoke_test.dart`, `test/openblas_api_test.dart`: binding ABI and
+  API smoke tests.
+- `test/conformance/`: a differential suite (tags `tier1`..`tier4`) that
+  compares every BLAS/LAPACK entry point, in all four precisions and both
+  layouts, against NumPy/SciPy via `tool/oracle/oracle.py`, plus algebraic
+  invariants (reconstruction, orthogonality, residuals).
+
+The conformance layer needs Python 3 with `numpy` and `scipy`. Point
+`ORACLE_PYTHON` at the interpreter if it is not the `python3` on `PATH`:
+
+```sh
+python3 -m pip install numpy scipy
+ORACLE_PYTHON="$(command -v python3)" dart test
+dart test -t tier1          # a single tier
 ```
