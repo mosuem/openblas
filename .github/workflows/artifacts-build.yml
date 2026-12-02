@@ -303,6 +303,7 @@ jobs:
             target_key: windows-x64
             runner: windows-2022
             msystem: UCRT64
+            dlltool_machine: i386:x86-64
             cmake_arch_flags: -DDYNAMIC_ARCH=ON -DTARGET=PRESCOTT
             openblas_out: openblas-windows-x64.dll
             lapacke_out: lapacke-windows-x64.dll
@@ -310,6 +311,7 @@ jobs:
             target_key: windows-arm64
             runner: windows-11-arm
             msystem: CLANGARM64
+            dlltool_machine: arm64
             # OpenBLAS only recognizes x86_64 MinGW as 64-bit; force the 64-bit
             # path so CMAKE_SYSTEM_PROCESSOR=ARM64 selects the ARM64 kernels.
             cmake_arch_flags: -DMINGW64=1 -DBINARY=64 -DTARGET=ARMV8
@@ -332,6 +334,7 @@ jobs:
             cc:p
             cmake:p
             ninja:p
+            tools:p
 
       - name: Download and verify OpenBLAS sources
         run: bash .github/scripts/fetch_openblas.sh openblas-src
@@ -351,7 +354,6 @@ jobs:
             -DNUM_THREADS=64 \
             -DUSE_LOCKING=1 \
             -DFIXED_LIBNAME=ON \
-            -DCMAKE_SHARED_LIBRARY_PREFIX= \
             -DCMAKE_SHARED_LINKER_FLAGS="-static" \
             ${{ matrix.cmake_arch_flags }}
           cmake --build build --parallel
@@ -360,8 +362,16 @@ jobs:
       - name: Build LAPACKE DLL
         run: |
           mkdir -p artifacts stage
-          cp "$(find build -name openblas.dll | head -n1)" stage/openblas.dll
-          cp "$(find build -name libopenblas.dll.a | head -n1)" stage/libopenblas.dll.a
+          # Rename the DLL to its canonical name (openblas.dll) and generate a
+          # matching import library so lapacke.dll imports "openblas.dll".
+          dll="$(find build -iname 'libopenblas.dll' -o -iname 'openblas.dll' | head -n1)"
+          test -n "$dll"
+          cp "$dll" stage/openblas.dll
+          DLLTOOL="$(command -v dlltool || command -v llvm-dlltool)"
+          (cd stage && gendef openblas.dll && \
+            "$DLLTOOL" -m "${{ matrix.dlltool_machine }}" -D openblas.dll \
+              -d openblas.def -l libopenblas.dll.a)
+          grep -c . stage/openblas.def
           CC=cc EXTRA_LDFLAGS="-static" \
             bash .github/scripts/build_lapacke.sh openblas-src stage windows \
             "artifacts/${{ matrix.lapacke_out }}"
