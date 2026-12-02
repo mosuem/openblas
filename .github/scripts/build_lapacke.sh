@@ -90,8 +90,11 @@ xargs -P "$JOBS" -n 32 sh -c '
   done
 ' sh <"$sources_file"
 
-objs_rsp="${obj_dir}/objs.rsp"
-ls "$obj_dir"/*.o >"$objs_rsp"
+# The response file lists object paths relative to obj_dir (and the link runs
+# from there) so that native Windows toolchains under MSYS2 can read it.
+cd "$obj_dir"
+objs_rsp="objs.rsp"
+ls -- *.o >"$objs_rsp"
 obj_count="$(wc -l <"$objs_rsp" | tr -d ' ')"
 if [[ "$obj_count" -ne "$count" ]]; then
   echo "expected ${count} objects, got ${obj_count}" >&2
