@@ -1,5 +1,12 @@
 # openblas_lapacke
 
+[![pub package](https://img.shields.io/pub/v/openblas_lapacke.svg)](https://pub.dev/packages/openblas_lapacke)
+[![pub points](https://img.shields.io/pub/points/openblas_lapacke)](https://pub.dev/packages/openblas_lapacke/score)
+[![CI](https://github.com/mosuem/openblas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosuem/openblas/actions/workflows/ci.yml)
+[![Binaries](https://github.com/mosuem/openblas/actions/workflows/artifacts-build.yml/badge.svg?branch=main)](https://github.com/mosuem/openblas/actions/workflows/artifacts-build.yml)
+[![Update OpenBLAS](https://github.com/mosuem/openblas/actions/workflows/upstream-update.yml/badge.svg)](https://github.com/mosuem/openblas/actions/workflows/upstream-update.yml)
+[![Publish](https://github.com/mosuem/openblas/actions/workflows/publish.yaml/badge.svg)](https://github.com/mosuem/openblas/actions/workflows/publish.yaml)
+
 Dart bindings for [OpenBLAS](https://www.openblas.net/) (CBLAS and thread
 control) and LAPACKE, plus a linear algebra API on top of them. The native
 libraries are shipped through Dart native code assets. Licensed under
