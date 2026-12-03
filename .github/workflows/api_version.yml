@@ -1,0 +1,62 @@
+# Runs dart_apitool on every pull request to determine which version the
+# package needs for its API changes, compared with the latest release tag of
+# this repository, and fails if pubspec.yaml's version is lower than that.
+#
+# The pre-release part of the version (such as `-wip`) is ignored, so a
+# `0.1.1-wip` version passes for API-compatible changes to `0.1.0`.
+name: API version
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  dart-apitool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Find the latest release tag
+        id: baseline
+        run: |
+          tag="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n1)"
+          if [[ -z "$tag" ]]; then
+            echo "::error::No v* release tag to compare against."
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Comparing against ${tag}."
+
+      - name: Install dart_apitool
+        run: dart pub global activate dart_apitool 0.23.2
+
+      - name: Compare the API with the latest release
+        env:
+          BASELINE: ${{ steps.baseline.outputs.tag }}
+        run: |
+          status=0
+          dart pub global run dart_apitool:main diff \
+            --old "git://${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}:${BASELINE}" \
+            --new . \
+            --version-check-mode fully \
+            --report-format markdown \
+            --report-file-path api_report.md || status=$?
+          {
+            echo "Package version: \`$(sed -nE 's/^version: *([^ ]+) *$/\1/p' pubspec.yaml)\`, compared with \`${BASELINE}\`."
+            echo
+            cat api_report.md 2>/dev/null || echo "dart_apitool produced no report."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$status" -ne 0 ]]; then
+            echo "::error::The version in pubspec.yaml is too low for the API changes since ${BASELINE}. See the job summary for the version dart_apitool requires."
+          fi
+          exit "$status"
