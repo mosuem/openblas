@@ -1,12 +1,10 @@
 # Checks the health of pull requests with the reusable workflow of the Dart
-# ecosystem (as package:intl4x and package:boring do): changelog entries,
-# DO_NOT_SUBMIT markers, leaked dependency types, and unused dependencies.
+# ecosystem, as package:intl4x and package:boring do.
 #
-# The `breaking` and `publish` checks compare against the package of the same
-# name on pub.dev, which is a different package than this one, so they are
-# disabled here. api_version.yml runs dart_apitool against the latest release
-# tag of this repository instead. Enable both checks once this package is
-# published on pub.dev under its own name.
+# The `breaking` check runs dart_apitool against the latest version of
+# openblas_lapacke on pub.dev and fails if pubspec.yaml's version is too low
+# for the API changes; the `publish` check validates the package and its
+# version. A `-wip` version suffix marks unreleased work.
 name: Health
 permissions:
   contents: read
@@ -20,8 +18,8 @@ jobs:
   health:
     uses: dart-lang/ecosystem/.github/workflows/health.yaml@089511113298a25fed9c0b9d05bda0e8a0bb18bf # main
     with:
-      checks: "changelog,do-not-submit,leaking,unused-dependencies"
-      fail_on: "changelog,do-not-submit"
+      checks: "changelog,breaking,publish,do-not-submit,leaking,unused-dependencies"
+      fail_on: "changelog,breaking,publish,do-not-submit"
       warn_on: "leaking,unused-dependencies"
       ignore_changelog: "benchmark/**,test/**,tool/**,example/**,.github/**"
       ignore_packages: "benchmark/**"

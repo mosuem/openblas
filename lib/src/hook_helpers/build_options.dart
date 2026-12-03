@@ -9,7 +9,7 @@ import 'package:hooks/hooks.dart';
 const String defaultReleaseBaseUrl =
     'https://github.com/mosuem/openblas/releases/download';
 
-/// Native library resolution mode for `package:openblas`.
+/// Native library resolution mode for `package:openblas_lapacke`.
 enum OpenBlasBuildMode {
   /// Download prebuilt binaries from pinned GitHub Releases with SHA-256
   /// verification.
@@ -22,7 +22,7 @@ enum OpenBlasBuildMode {
   local,
 }
 
-/// Parsed user-defines controlling `package:openblas` `hook/build.dart`.
+/// Parsed user-defines controlling `package:openblas_lapacke` `hook/build.dart`.
 final class OpenBlasBuildOptions {
   /// Selected native library resolution mode.
   final OpenBlasBuildMode buildMode;
@@ -56,7 +56,7 @@ final class OpenBlasBuildOptions {
     this.localLapackePath,
   });
 
-  /// Parses `hooks.user_defines.openblas` with strict validation.
+  /// Parses `hooks.user_defines.openblas_lapacke` with strict validation.
   ///
   /// Defaults to [OpenBlasBuildMode.fetch] only when `buildMode` is omitted
   /// (`null`). Throws [FormatException] with actionable configuration
@@ -241,7 +241,7 @@ Configure `openblas` build mode in your root pubspec.yaml:
 ```yaml
 hooks:
   user_defines:
-    openblas:
+    openblas_lapacke:
       buildMode: fetch
 ```
 
@@ -249,7 +249,7 @@ hooks:
 ```yaml
 hooks:
   user_defines:
-    openblas:
+    openblas_lapacke:
       buildMode: system
       # Optional library overrides:
       # cblasLibrary: libopenblas.so.0
@@ -260,7 +260,7 @@ hooks:
 ```yaml
 hooks:
   user_defines:
-    openblas:
+    openblas_lapacke:
       buildMode: local
       localPath: path/to/libs/
       # Or specify each file individually:

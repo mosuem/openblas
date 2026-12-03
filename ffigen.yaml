@@ -2,7 +2,7 @@ name: CblasBindings
 description: Raw CBLAS and OpenBLAS thread-control FFI bindings.
 output: 'lib/src/bindings/cblas_bindings.g.dart'
 ffi-native:
-  asset-id: 'package:openblas/src/bindings/cblas_bindings.g.dart'
+  asset-id: 'package:openblas_lapacke/src/bindings/cblas_bindings.g.dart'
 exclude-all-by-default: true
 silence-enum-warning: true
 preamble: |

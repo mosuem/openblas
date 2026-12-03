@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 import 'package:test/test.dart';
 
 // ---------------------------------------------------------------------------
@@ -20,7 +20,7 @@ const double sentinelImag = -777.5;
 double tolForDtype(String dtype) =>
     (dtype == 'f64' || dtype == 'c128') ? tolF64 : tolF32;
 
-/// ASCII code units for LAPACKE `char` arguments in raw `package:openblas/ffi.dart`.
+/// ASCII code units for LAPACKE `char` arguments in raw `package:openblas_lapacke/ffi.dart`.
 const int lapackCharU = 0x55; // 'U'
 const int lapackCharL = 0x4C; // 'L'
 const int lapackCharV = 0x56; // 'V'

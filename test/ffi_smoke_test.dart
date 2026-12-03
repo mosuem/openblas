@@ -5,7 +5,7 @@ import 'dart:ffi' as ffi;
 import 'dart:math' as math;
 
 import 'package:ffi/ffi.dart';
-import 'package:openblas/ffi.dart';
+import 'package:openblas_lapacke/ffi.dart';
 import 'package:test/test.dart';
 
 import 'src/oracle_helper.dart';

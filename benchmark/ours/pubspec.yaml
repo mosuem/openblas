@@ -9,7 +9,7 @@ dependencies:
   bench_common:
     path: ../common
   ffi: ^2.2.0
-  openblas:
+  openblas_lapacke:
     path: ../..
 
 dev_dependencies:
@@ -17,5 +17,5 @@ dev_dependencies:
 
 hooks:
   user_defines:
-    openblas:
+    openblas_lapacke:
       buildMode: system

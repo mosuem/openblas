@@ -32,7 +32,7 @@ Map<String, String> sanitizedOracleEnvironment([Map<String, String>? base]) {
 /// Resolution order:
 /// 1. `ORACLE_PYTHON` environment variable (must exist if set).
 /// 2. `.venv/bin/python3` found by walking up from the resolved
-///    `package:openblas/ffi.dart` package URI (safe under `dart test`, where
+///    `package:openblas_lapacke/ffi.dart` package URI (safe under `dart test`, where
 ///    `Platform.script` is a `data:` URI).
 /// 3. `.venv/bin/python3` found by walking up from [Directory.current].
 String resolveOraclePython() {
@@ -47,7 +47,7 @@ String resolveOraclePython() {
   }
 
   final packageUri = Isolate.resolvePackageUriSync(
-    Uri.parse('package:openblas/ffi.dart'),
+    Uri.parse('package:openblas_lapacke/ffi.dart'),
   );
   if (packageUri != null && packageUri.scheme == 'file') {
     final found = _searchUpwardsForVenvPython(

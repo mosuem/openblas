@@ -2,7 +2,7 @@ name: LapackeBindings
 description: Raw LAPACKE linear algebra FFI bindings.
 output: 'lib/src/bindings/lapacke_bindings.g.dart'
 ffi-native:
-  asset-id: 'package:openblas/src/bindings/lapacke_bindings.g.dart'
+  asset-id: 'package:openblas_lapacke/src/bindings/lapacke_bindings.g.dart'
 exclude-all-by-default: true
 preamble: |
   // Copyright (c) 2026, Moritz and openblas Dart package contributors.
