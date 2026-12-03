@@ -1,3 +1,7 @@
+## 0.1.1-wip
+
+- Reword the README, changelog, and package description.
+
 ## 0.1.0
 
 - Initial release. The package is called `openblas_lapacke`, as the name
