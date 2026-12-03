@@ -1,4 +1,4 @@
-## 0.1.1-wip
+## 0.1.1
 
 - Reword the README, changelog, and package description.
 - Publish new versions to pub.dev automatically after new prebuilt binaries land.
