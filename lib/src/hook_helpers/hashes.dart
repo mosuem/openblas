@@ -8,7 +8,7 @@
 //    dart run tool/regenerate_hashes.dart --version <tag>
 //
 
-const String version = 'binaries-0.3.34-20261203-4a3ade100368';
+const String version = 'binaries-0.3.34-20261203-01dd0ff88df8';
 
 const Map<String, String> fileHashes = <String, String>{
   'libopenblas-linux-x64.so':
@@ -28,13 +28,13 @@ const Map<String, String> fileHashes = <String, String>{
   'liblapacke-macos-x64.dylib':
       'a4172077f54858d680c71d160b138928f0a2b10856617f78f405fe099c135659',
   'openblas-windows-x64.dll':
-      '5007cdcb001d28a71fb861630e94bb532441900ca7568072a80d9c99740c1682',
+      '5c7a2b3b4e7dcbbe48bc3188cd4372f4417be8b08491697e6848c44caadc619b',
   'lapacke-windows-x64.dll':
-      '19f5c240e39e900569db5afbf7327cd1b4142819c0ab4bc2113bd58b1017fc23',
+      'd50afa7b5b7b41bbc99b3bfc66d91bb3602a2ebcd00f8985726507cbe85fdee9',
   'openblas-windows-arm64.dll':
-      '4b27fab3034973143047053427bd476a849b4deb4cba8cd04f988df779996c0e',
+      'bb2e9bfb44edca60b854f2106f072434333073ec8a619adb95f0cc0cfbb434f3',
   'lapacke-windows-arm64.dll':
-      '6b4ad08c1f83342a91d085a0aa942cfbc5c0702b29b2162e94b8fbef64c9590b',
+      '26b76c2046588689ed292e5acfbfee114f2b415974b5128eadbc3921a95bee29',
   'libopenblas-android-arm64.so':
       'f7356aabfb587f96dad49e9e4b46d1c365dd6632559adc72535852eed9e356d0',
   'liblapacke-android-arm64.so':

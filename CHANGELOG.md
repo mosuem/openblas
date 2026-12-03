@@ -1,6 +1,7 @@
 ## 0.1.2-wip
 
 - Add status badges to the README.
+- Use the prebuilt libraries of `binaries-0.3.34-20261203-01dd0ff88df8`.
 
 ## 0.1.1
 
