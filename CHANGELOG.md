@@ -1,6 +1,7 @@
 ## 0.1.1-wip
 
 - Reword the README, changelog, and package description.
+- Publish new versions to pub.dev automatically after new prebuilt binaries land.
 
 ## 0.1.0
 
