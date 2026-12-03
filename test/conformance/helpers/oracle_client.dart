@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 import 'package:path/path.dart' as p;
 
 /// Exception thrown when the Python NumPy/SciPy differential oracle fails

@@ -487,18 +487,18 @@ jobs:
           root="$PWD"
           if [[ "$RUNNER_OS" == "Windows" ]]; then root="$(cygpath -m "$PWD")"; fi
           mkdir -p consumer/bin
-          cp openblas/example/openblas_example.dart consumer/bin/main.dart
+          cp openblas/example/openblas_lapacke_example.dart consumer/bin/main.dart
           cat > consumer/pubspec.yaml <<EOF
           name: openblas_consumer_smoke
           publish_to: none
           environment:
             sdk: '>=3.10.0 <4.0.0'
           dependencies:
-            openblas:
+            openblas_lapacke:
               path: ${root}/openblas
           hooks:
             user_defines:
-              openblas:
+              openblas_lapacke:
                 buildMode: local
                 localPath: ${root}/prebuilt
           EOF

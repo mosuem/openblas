@@ -6,10 +6,11 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:meta/meta.dart';
-import 'package:openblas/src/hook_helpers/build_options.dart';
-import 'package:openblas/src/hook_helpers/fetcher.dart';
-import 'package:openblas/src/hook_helpers/hashes.dart' show fileHashes, version;
-import 'package:openblas/src/hook_helpers/target.dart';
+import 'package:openblas_lapacke/src/hook_helpers/build_options.dart';
+import 'package:openblas_lapacke/src/hook_helpers/fetcher.dart';
+import 'package:openblas_lapacke/src/hook_helpers/hashes.dart'
+    show fileHashes, version;
+import 'package:openblas_lapacke/src/hook_helpers/target.dart';
 
 /// Entry point for the `openblas` native build hook.
 Future<void> main(List<String> args) => runOpenBlasBuildHook(args);
@@ -33,7 +34,7 @@ Future<void> runOpenBlasBuildHook(
     final codeConfig = input.config.code;
     if (codeConfig.linkModePreference == LinkModePreference.static) {
       throw UnsupportedError(
-        'package:openblas currently supports dynamic linking only '
+        'package:openblas_lapacke currently supports dynamic linking only '
         '(LinkModePreference.static is unsupported).',
       );
     }

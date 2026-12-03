@@ -5,9 +5,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:openblas/src/hook_helpers/build_options.dart';
-import 'package:openblas/src/hook_helpers/fetcher.dart';
-import 'package:openblas/src/hook_helpers/target.dart';
+import 'package:openblas_lapacke/src/hook_helpers/build_options.dart';
+import 'package:openblas_lapacke/src/hook_helpers/fetcher.dart';
+import 'package:openblas_lapacke/src/hook_helpers/target.dart';
 import 'package:path/path.dart' as p;
 
 const String _defaultRepo = 'mosuem/openblas';

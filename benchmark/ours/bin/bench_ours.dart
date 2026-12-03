@@ -1,10 +1,10 @@
 // Copyright (c) 2026, Moritz and openblas Dart package contributors.
 // Licensed under the BSD 3-Clause License (see LICENSE).
 
-// Benchmarks this repository's `package:openblas`:
+// Benchmarks this repository's `package:openblas_lapacke`:
 //
 // * `ours-ffi`: raw `cblas_*` / `LAPACKE_*` calls from
-//   `package:openblas/ffi.dart` on preallocated native buffers.
+//   `package:openblas_lapacke/ffi.dart` on preallocated native buffers.
 // * `ours-api-copy`: the high-level API on Dart-heap matrices
 //   (`Matrix.fromList`), which marshals inputs/outputs through native scratch
 //   memory on every call.
@@ -17,8 +17,8 @@ import 'dart:typed_data';
 import 'package:bench_common/bench_common.dart';
 import 'package:bench_common/raw.dart';
 import 'package:ffi/ffi.dart';
-import 'package:openblas/ffi.dart' as ffi;
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/ffi.dart' as ffi;
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 
 const int _rowMajor = 101; // CblasRowMajor == LAPACK_ROW_MAJOR
 const int _noTrans = 111; // CblasNoTrans
@@ -278,7 +278,8 @@ void main(List<String> args) {
     setThreads: setNumThreads,
     getThreads: getNumThreads,
     meta: () => {
-      'library': 'package:openblas (this repository, buildMode: system)',
+      'library':
+          'package:openblas_lapacke (this repository, buildMode: system)',
       'openblas_config': ffi.openblas_get_config().cast<Utf8>().toDartString(),
       'openblas_corename': ffi
           .openblas_get_corename()

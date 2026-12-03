@@ -1,19 +1,19 @@
-# openblas
+# openblas_lapacke
 
 Idiomatic Dart linear algebra and raw FFI bindings for **OpenBLAS** (CBLAS + thread control) and **LAPACKE**, built on Dart Native Code Assets (BSD-3-Clause).
 
 ## Features
 
-- **High-level Dart API** (`package:openblas/openblas.dart`) supporting real (`f64`, `f32`) and interleaved complex (`c128`, `c64`) dense matrices in both `MatrixLayout.rowMajor` and `MatrixLayout.colMajor`.
+- **High-level Dart API** (`package:openblas_lapacke/openblas_lapacke.dart`) supporting real (`f64`, `f32`) and interleaved complex (`c128`, `c64`) dense matrices in both `MatrixLayout.rowMajor` and `MatrixLayout.colMajor`.
 - **Zero-copy native memory** via `NativeBufferF64`, `NativeBufferF32`, `Matrix.native`, `MatrixF32.native`, `MatrixC64.native`, and `MatrixC128.native` with automatic `NativeFinalizer` reclamation and idempotent `dispose()`.
 - **BLAS Levels 1–3**: `dot`, `nrm2`, `asum`, `iamax`, `axpy`, `scal`, `copyVector`, `swapVector`, `gemv`, `trmv`, `trsv`, `ger`, `symv`, `hemv`, `gemm`, `trmm`, `trsm`, `syrk`, `herk`, `symm`, `hemm`.
 - **LAPACK Linear Solvers & Decompositions**: `solve`, `lu`, `inverse`, `cholesky`, `choleskySolve`, `qr`, `svd` (`gesdd` divide-and-conquer and `gesvd`), `eigh`, `eig`, and `lstsq` (`gelsd`).
 - **Thread Control**: `setNumThreads`, `getNumThreads`, and `getNumProcs`.
-- **Raw FFI Bindings** (`package:openblas/ffi.dart`) exposing CBLAS and LAPACKE functions directly.
+- **Raw FFI Bindings** (`package:openblas_lapacke/ffi.dart`) exposing CBLAS and LAPACKE functions directly.
 
 ## Native Assets & Build Hook Modes
 
-Configured under `hooks.user_defines.openblas`:
+Configured under `hooks.user_defines.openblas_lapacke`:
 
 - `fetch` (default): Downloads SHA-256 verified prebuilt shared libraries from GitHub Releases (`mosuem/openblas`).
 - `system`: Dynamically loads system `openblas` / `lapacke` libraries (`DynamicLoadingSystem`).
@@ -25,7 +25,7 @@ Configured under `hooks.user_defines.openblas`:
 # pubspec.yaml of the application (or workspace root)
 hooks:
   user_defines:
-    openblas:
+    openblas_lapacke:
       buildMode: system
       # Optional overrides (library name or absolute path), e.g. Homebrew:
       # cblasLibrary: /opt/homebrew/opt/openblas/lib/libopenblas.dylib
@@ -52,10 +52,10 @@ default `fetch` mode downloads and verifies them automatically; `system` and
 - Once merged, `artifacts-build.yml` publishes the libraries as an immutable
   `binaries-<openblas version>-<date>-<commit>` release and opens a pull
   request that pins their hashes in `lib/src/hook_helpers/hashes.dart`.
-- On every pull request, `api_version.yml` runs
-  [dart_apitool](https://pub.dev/packages/dart_apitool) to check that the
-  version in `pubspec.yaml` is high enough for the API changes since the
-  latest release, and `health.yaml` checks the changelog.
+- On every pull request, `health.yaml` runs
+  [dart_apitool](https://pub.dev/packages/dart_apitool) against the latest
+  version on pub.dev to check that the version in `pubspec.yaml` is high
+  enough for the API changes, and checks the changelog.
 - `ci.yml` fails a release version whose pinned libraries were built from an
   older OpenBLAS release than the one `artifacts-build.yml` pins.
 
@@ -64,13 +64,13 @@ a token with contents and pull-requests write access.
 
 ## Example
 
-See [`example/openblas_example.dart`](example/openblas_example.dart) for a
-runnable tour (`dart run example/openblas_example.dart`).
+See [`example/openblas_lapacke_example.dart`](example/openblas_lapacke_example.dart) for a
+runnable tour (`dart run example/openblas_lapacke_example.dart`).
 
 
 ```dart
 import 'dart:typed_data';
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 
 void main() {
   final a = Matrix.fromList(

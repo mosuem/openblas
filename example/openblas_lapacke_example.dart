@@ -3,7 +3,7 @@
 
 // Run from the package root with:
 //
-//     dart run example/openblas_example.dart
+//     dart run example/openblas_lapacke_example.dart
 //
 // The package's own pubspec selects `buildMode: system`, so OpenBLAS and
 // LAPACKE must be installed on the machine (for example `libopenblas-dev` and
@@ -11,7 +11,7 @@
 
 import 'dart:typed_data';
 
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 
 void main() {
   print('OpenBLAS threads: ${getNumThreads()} (of ${getNumProcs()} procs)');

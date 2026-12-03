@@ -5,8 +5,8 @@ import 'dart:ffi';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
-import 'package:openblas/ffi.dart' as ffi_blas;
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/ffi.dart' as ffi_blas;
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 import 'package:test/test.dart';
 
 import 'helpers/ffi_helpers.dart';

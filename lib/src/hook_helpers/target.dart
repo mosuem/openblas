@@ -9,7 +9,7 @@ const String cblasAssetName = 'src/bindings/cblas_bindings.g.dart';
 /// Relative asset name for LAPACKE bindings.
 const String lapackeAssetName = 'src/bindings/lapacke_bindings.g.dart';
 
-/// Supported native build/distribution target for `package:openblas`.
+/// Supported native build/distribution target for `package:openblas_lapacke`.
 final class OpenBlasTarget {
   /// Stable release target identifier (e.g. `linux-x64`, `ios-arm64-sim`).
   final String targetKey;

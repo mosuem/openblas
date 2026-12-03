@@ -3,7 +3,7 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 import 'package:test/test.dart';
 
 import 'helpers/ffi_helpers.dart';

@@ -9,10 +9,10 @@ import 'dart:typed_data';
 import 'package:code_assets/code_assets.dart';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:hooks/hooks.dart';
-import 'package:openblas/src/hook_helpers/build_options.dart';
-import 'package:openblas/src/hook_helpers/fetcher.dart';
-import 'package:openblas/src/hook_helpers/hashes.dart' as manifest;
-import 'package:openblas/src/hook_helpers/target.dart';
+import 'package:openblas_lapacke/src/hook_helpers/build_options.dart';
+import 'package:openblas_lapacke/src/hook_helpers/fetcher.dart';
+import 'package:openblas_lapacke/src/hook_helpers/hashes.dart' as manifest;
+import 'package:openblas_lapacke/src/hook_helpers/target.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -119,7 +119,7 @@ Future<BuildOutput> _invokeHookWithSharedDir({
   final inputBuilder = BuildInputBuilder()
     ..setupShared(
       packageRoot: Directory.current.uri,
-      packageName: 'openblas',
+      packageName: 'openblas_lapacke',
       outputFile: outputFile,
       outputDirectoryShared: outputDirectoryShared,
       userDefines: userDefines,
@@ -230,8 +230,8 @@ void main() {
             final byId = <String, CodeAsset>{
               for (final asset in assets) asset.id: asset,
             };
-            final cblas = byId['package:openblas/$cblasAssetName']!;
-            final lapacke = byId['package:openblas/$lapackeAssetName']!;
+            final cblas = byId['package:openblas_lapacke/$cblasAssetName']!;
+            final lapacke = byId['package:openblas_lapacke/$lapackeAssetName']!;
 
             expect(cblas.file, isNull);
             expect(lapacke.file, isNull);
@@ -285,14 +285,20 @@ void main() {
           final byId = <String, CodeAsset>{
             for (final asset in output.assets.code) asset.id: asset,
           };
-          expect(byId['package:openblas/$cblasAssetName']!.file, isNull);
-          expect(byId['package:openblas/$lapackeAssetName']!.file, isNull);
           expect(
-            byId['package:openblas/$cblasAssetName']!.linkMode,
+            byId['package:openblas_lapacke/$cblasAssetName']!.file,
+            isNull,
+          );
+          expect(
+            byId['package:openblas_lapacke/$lapackeAssetName']!.file,
+            isNull,
+          );
+          expect(
+            byId['package:openblas_lapacke/$cblasAssetName']!.linkMode,
             equals(DynamicLoadingSystem(Uri.file('openblas.dll'))),
           );
           expect(
-            byId['package:openblas/$lapackeAssetName']!.linkMode,
+            byId['package:openblas_lapacke/$lapackeAssetName']!.linkMode,
             equals(DynamicLoadingSystem(Uri.file('lapacke.dll'))),
           );
         },
@@ -311,14 +317,20 @@ void main() {
             final byId = <String, CodeAsset>{
               for (final asset in output.assets.code) asset.id: asset,
             };
-            expect(byId['package:openblas/$cblasAssetName']!.file, isNull);
-            expect(byId['package:openblas/$lapackeAssetName']!.file, isNull);
             expect(
-              byId['package:openblas/$cblasAssetName']!.linkMode,
+              byId['package:openblas_lapacke/$cblasAssetName']!.file,
+              isNull,
+            );
+            expect(
+              byId['package:openblas_lapacke/$lapackeAssetName']!.file,
+              isNull,
+            );
+            expect(
+              byId['package:openblas_lapacke/$cblasAssetName']!.linkMode,
               equals(DynamicLoadingSystem(Uri.file('libopenblas.so'))),
             );
             expect(
-              byId['package:openblas/$lapackeAssetName']!.linkMode,
+              byId['package:openblas_lapacke/$lapackeAssetName']!.linkMode,
               equals(DynamicLoadingSystem(Uri.file('liblapacke.so'))),
             );
           },
@@ -334,14 +346,20 @@ void main() {
             final byId = <String, CodeAsset>{
               for (final asset in output.assets.code) asset.id: asset,
             };
-            expect(byId['package:openblas/$cblasAssetName']!.file, isNull);
-            expect(byId['package:openblas/$lapackeAssetName']!.file, isNull);
             expect(
-              byId['package:openblas/$cblasAssetName']!.linkMode,
+              byId['package:openblas_lapacke/$cblasAssetName']!.file,
+              isNull,
+            );
+            expect(
+              byId['package:openblas_lapacke/$lapackeAssetName']!.file,
+              isNull,
+            );
+            expect(
+              byId['package:openblas_lapacke/$cblasAssetName']!.linkMode,
               equals(DynamicLoadingSystem(Uri.file('libopenblas.dylib'))),
             );
             expect(
-              byId['package:openblas/$lapackeAssetName']!.linkMode,
+              byId['package:openblas_lapacke/$lapackeAssetName']!.linkMode,
               equals(DynamicLoadingSystem(Uri.file('liblapacke.dylib'))),
             );
           },
@@ -364,7 +382,7 @@ void main() {
             for (final asset in output.assets.code) asset.id: asset,
           };
           expect(
-            byId['package:openblas/$cblasAssetName']!.linkMode,
+            byId['package:openblas_lapacke/$cblasAssetName']!.linkMode,
             equals(
               DynamicLoadingSystem(
                 Uri.file('/opt/openblas/lib/libopenblas.so.0'),
@@ -372,7 +390,7 @@ void main() {
             ),
           );
           expect(
-            byId['package:openblas/$lapackeAssetName']!.linkMode,
+            byId['package:openblas_lapacke/$lapackeAssetName']!.linkMode,
             equals(DynamicLoadingSystem(Uri.file('liblapacke_custom.so.3'))),
           );
         },
@@ -464,8 +482,8 @@ void main() {
             final byId = <String, CodeAsset>{
               for (final asset in output.assets.code) asset.id: asset,
             };
-            final cblas = byId['package:openblas/$cblasAssetName']!;
-            final lapacke = byId['package:openblas/$lapackeAssetName']!;
+            final cblas = byId['package:openblas_lapacke/$cblasAssetName']!;
+            final lapacke = byId['package:openblas_lapacke/$lapackeAssetName']!;
 
             expect(cblas.linkMode, equals(DynamicLoadingBundled()));
             expect(lapacke.linkMode, equals(DynamicLoadingBundled()));
@@ -838,8 +856,8 @@ void main() {
             };
             expect(byId, hasLength(2));
 
-            final cblas = byId['package:openblas/$cblasAssetName']!;
-            final lapacke = byId['package:openblas/$lapackeAssetName']!;
+            final cblas = byId['package:openblas_lapacke/$cblasAssetName']!;
+            final lapacke = byId['package:openblas_lapacke/$lapackeAssetName']!;
 
             expect(cblas.linkMode, equals(DynamicLoadingBundled()));
             expect(lapacke.linkMode, equals(DynamicLoadingBundled()));
@@ -1179,7 +1197,7 @@ void main() {
 
         // Corrupt cached CBLAS file; invocation 3 must re-fetch only CBLAS (+1 GET).
         final cblasAsset = out2.assets.code.firstWhere(
-          (a) => a.id == 'package:openblas/$cblasAssetName',
+          (a) => a.id == 'package:openblas_lapacke/$cblasAssetName',
         );
         await File.fromUri(
           cblasAsset.file!,
@@ -1197,7 +1215,7 @@ void main() {
         expect(requestedPaths, hasLength(3));
         expect(requestedPaths.last, endsWith('/${target.cblasArtifactName}'));
         final healedCblas = out3.assets.code.firstWhere(
-          (a) => a.id == 'package:openblas/$cblasAssetName',
+          (a) => a.id == 'package:openblas_lapacke/$cblasAssetName',
         );
         expect(
           File.fromUri(healedCblas.file!).readAsBytesSync(),

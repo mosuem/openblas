@@ -4,7 +4,7 @@ library;
 import 'dart:isolate';
 import 'dart:math' as math;
 
-import 'package:openblas/openblas.dart';
+import 'package:openblas_lapacke/openblas_lapacke.dart';
 import 'package:test/test.dart';
 
 import 'helpers/matrix_assertions.dart';
