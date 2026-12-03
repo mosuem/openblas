@@ -34,15 +34,33 @@ hooks:
 
 ## Status
 
-Pre-release (`0.1.0`). Prebuilt OpenBLAS 0.3.34 (`libopenblas`, with BLAS,
-CBLAS, and LAPACK via `C_LAPACK`) and standalone LAPACKE (`liblapacke`, linked
-against `libopenblas` by canonical name with `$ORIGIN` / `@loader_path` rpath)
-shared libraries for all 11 supported targets (22 binaries plus
-`SHA256SUMS.txt`) are published on the
-[`v0.1.0` GitHub Release](https://github.com/mosuem/openblas/releases/tag/v0.1.0)
-and pinned by SHA-256 in `lib/src/hook_helpers/hashes.dart`. The default `fetch`
-mode downloads and verifies them automatically; `system` and `local` modes are
-also supported.
+Pre-release. Prebuilt OpenBLAS (`libopenblas`, with BLAS, CBLAS, and LAPACK
+via `C_LAPACK`) and standalone LAPACKE (`liblapacke`, linked against
+`libopenblas` by canonical name with `$ORIGIN` / `@loader_path` rpath) shared
+libraries for all 11 supported targets (22 binaries plus `SHA256SUMS.txt`) are
+published as [GitHub releases](https://github.com/mosuem/openblas/releases)
+and pinned by tag and SHA-256 in `lib/src/hook_helpers/hashes.dart`. The
+default `fetch` mode downloads and verifies them automatically; `system` and
+`local` modes are also supported.
+
+## Automated updates
+
+- `upstream-update.yml` checks for a new OpenBLAS release every week and opens
+  a pull request that updates the pinned upstream tarball (version and
+  SHA-256) and the changelog. `artifacts-build.yml` builds and smoke-tests all
+  11 targets on that pull request.
+- Once merged, `artifacts-build.yml` publishes the libraries as an immutable
+  `binaries-<openblas version>-<date>-<commit>` release and opens a pull
+  request that pins their hashes in `lib/src/hook_helpers/hashes.dart`.
+- On every pull request, `api_version.yml` runs
+  [dart_apitool](https://pub.dev/packages/dart_apitool) to check that the
+  version in `pubspec.yaml` is high enough for the API changes since the
+  latest release, and `health.yaml` checks the changelog.
+- `ci.yml` fails a release version whose pinned libraries were built from an
+  older OpenBLAS release than the one `artifacts-build.yml` pins.
+
+Bot pull requests only trigger CI when the `PR_TOKEN` repository secret holds
+a token with contents and pull-requests write access.
 
 ## Example
 
