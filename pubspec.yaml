@@ -1,8 +1,8 @@
 name: openblas_lapacke
 description: >-
-  OpenBLAS (CBLAS and thread control) and LAPACKE native bindings and idiomatic
-  linear algebra API for Dart using native code assets (BSD-3-Clause).
-version: 0.1.0
+  Dart bindings for OpenBLAS (CBLAS and thread control) and LAPACKE, plus a
+  linear algebra API on top. Ships the native libraries via native assets.
+version: 0.1.1-wip
 repository: https://github.com/mosuem/openblas
 
 environment:
