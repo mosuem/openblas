@@ -67,3 +67,47 @@ if [[ -f "$dest/cpuid.S" ]] && grep -q 'subsections_via_symbols' "$dest/cpuid.S"
   rm -f "$dest/cpuid.S.orig"
   echo "Removed .subsections_via_symbols from $dest/cpuid.S"
 fi
+
+# OpenBLAS registers pthread_atfork(blas_thread_shutdown, ...), so every fork
+# shuts down and joins its thread pool. A Dart app forks whenever it starts a
+# process, from any isolate, and if another isolate is inside a
+# multi-threaded BLAS/LAPACK call at that moment, that call spins forever on
+# the vanished worker threads. Instead, leave the pool of the parent alone and
+# only mark it as unavailable in the child, so that a child which uses OpenBLAS
+# (Dart's never do, they exec) starts a new pool. This is what Windows and
+# Android builds do already, minus the reset, as they register no handler.
+memory="$dest/driver/others/memory.c"
+reset_block='#if !((defined(OS_WINDOWS) \&\& !defined(OS_CYGWIN_NT)) || defined(OS_ANDROID)) \&\& defined(SMP_SERVER)\
+static void openblas_dart_fork_child(void) {\
+  blas_server_avail = 0;\
+CHILD_EXTRA}\
+#endif\
+'
+before="$(grep -c 'BLASFUNC(blas_thread_shutdown), NULL' "$memory" || true)"
+if [[ "$before" -ne 2 ]]; then
+  echo "expected 2 fork handlers in $memory, found $before" >&2
+  exit 1
+fi
+perl -0pi -e '
+  my $block = q{'"$reset_block"'};
+  $block =~ s/\\\n/\n/g;
+  $block =~ s/\\&/&/g;
+  my $n = 0;
+  s{^(void openblas_fork_handler\(void\)\n)}{
+    my $line = $1;
+    my $b = $block;
+    # The first handler (USE_TLS allocator) also re-initializes the memory
+    # pool in the child.
+    my $extra = ++$n == 1 ? "  blas_memory_init();\n" : "";
+    $b =~ s/CHILD_EXTRA/$extra/;
+    $b . $line
+  }gme;
+  s{pthread_atfork \(\(void \(\*\)\(void\)\) BLASFUNC\(blas_thread_shutdown\), NULL, (?:blas_memory_init|NULL)\)}{pthread_atfork (NULL, NULL, openblas_dart_fork_child)}g;
+' "$memory"
+if grep -q 'BLASFUNC(blas_thread_shutdown), NULL' "$memory" ||
+  [[ "$(grep -c 'pthread_atfork (NULL, NULL, openblas_dart_fork_child)' "$memory")" -ne 2 ]] ||
+  [[ "$(grep -c '^static void openblas_dart_fork_child' "$memory")" -ne 2 ]]; then
+  echo "failed to patch the fork handlers in $memory" >&2
+  exit 1
+fi
+echo "Patched the fork handlers in $memory"

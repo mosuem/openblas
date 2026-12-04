@@ -1,6 +1,11 @@
 # Tags used by the NumPy/SciPy differential conformance suite in
 # test/conformance/ (requires python3 with numpy and scipy; see README).
 tags:
+  prebuilt:
+    description: >-
+      Tests of fixes in the prebuilt libraries, which the system libraries
+      used by the package's own tests lack, see test/fork_test.dart.
+    skip: Run against the prebuilt libraries, see artifacts-build.yml.
   serial:
     description: >-
       Multi-threaded OpenBLAS tests which must not run while other tests fork
