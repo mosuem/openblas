@@ -81,6 +81,27 @@ hooks:
 `buildMode: local` bundles your own builds instead, from `localOpenblasPath`
 and `localLapackePath`, or from a `localPath` directory.
 
+## Tree-shaking
+
+When linking is enabled (`dart build cli`, and Flutter profile and release
+builds), the package links its native libraries from static libraries with only
+the OpenBLAS and LAPACKE functions your app uses. The Dart compiler records
+which bindings the app calls, and the link hook keeps those plus what they need
+internally. For an app using only `solve` and `gemm`, the bundled libraries
+shrink from 36.9 MB to 21.6 MB on Linux x64. Most of what remains are the
+CPU-specific OpenBLAS kernels, which are all kept to select the fastest at
+runtime.
+
+- Linking needs a C toolchain for the target (Clang or GCC, Xcode, or the
+  Android NDK). Without one, for example when cross-compiling, the package
+  bundles the prebuilt dynamic libraries instead and prints a warning.
+- Windows is not tree-shaken, as the prebuilt libraries are built with MinGW,
+  whose static libraries the MSVC linker cannot use.
+- Only the default `fetch` build mode is tree-shaken, `system` and `local`
+  always use the given dynamic libraries.
+- Without recorded uses, for example with `flutter config
+  --no-enable-record-use`, all functions are kept.
+
 ## License
 
 BSD-3-Clause, same as OpenBLAS.

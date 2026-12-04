@@ -192,7 +192,8 @@ final class OpenBlasTarget {
     iosX64Sim,
   ];
 
-  /// All 22 release artifact filenames in canonical manifest order.
+  /// All 22 dynamic library release artifact filenames in canonical manifest
+  /// order.
   static List<String> get allArtifactNames =>
       List<String>.unmodifiable(<String>[
         for (final target in allTargets) ...<String>[
@@ -200,6 +201,54 @@ final class OpenBlasTarget {
           target.lapackeArtifactName,
         ],
       ]);
+
+  /// All 18 static library release artifact filenames in canonical manifest
+  /// order.
+  static List<String> get allStaticArtifactNames =>
+      List<String>.unmodifiable(<String>[
+        for (final target in allTargets)
+          if (target.hasStaticArtifacts) ...<String>[
+            target.cblasStaticArtifactName!,
+            target.lapackeStaticArtifactName!,
+          ],
+      ]);
+
+  /// All 40 release artifact filenames (dynamic and static libraries) in
+  /// canonical manifest order.
+  static List<String> get allReleaseArtifactNames =>
+      List<String>.unmodifiable(<String>[
+        for (final target in allTargets) ...<String>[
+          target.cblasArtifactName,
+          target.lapackeArtifactName,
+          if (target.hasStaticArtifacts) ...<String>[
+            target.cblasStaticArtifactName!,
+            target.lapackeStaticArtifactName!,
+          ],
+        ],
+      ]);
+
+  /// Whether releases contain static libraries for this target, which the
+  /// link hook links into tree-shaken dynamic libraries.
+  ///
+  /// Windows is built with MinGW, whose static libraries the MSVC linker used
+  /// by the link hook can't consume, so it always uses the dynamic libraries.
+  bool get hasStaticArtifacts => os != OS.windows;
+
+  /// Release artifact filename of the static CBLAS/OpenBLAS library, or `null`
+  /// if there is none for this target (see [hasStaticArtifacts]).
+  String? get cblasStaticArtifactName =>
+      hasStaticArtifacts ? 'libopenblas-$targetKey.a' : null;
+
+  /// Release artifact filename of the static LAPACKE library, or `null` if
+  /// there is none for this target (see [hasStaticArtifacts]).
+  String? get lapackeStaticArtifactName =>
+      hasStaticArtifacts ? 'liblapacke-$targetKey.a' : null;
+
+  /// Canonical OS-native static library filename for CBLAS/OpenBLAS.
+  String get cblasStaticCanonicalName => os.staticlibFileName('openblas');
+
+  /// Canonical OS-native static library filename for LAPACKE.
+  String get lapackeStaticCanonicalName => os.staticlibFileName('lapacke');
 
   /// Resolves the target descriptor for the requested [CodeConfig].
   ///

@@ -18,6 +18,9 @@
 #   EXTRA_CFLAGS   additional compiler flags (e.g. -arch, -isysroot, --target)
 #   EXTRA_LDFLAGS  additional linker flags
 #   JOBS           parallel compile jobs (default: number of CPUs)
+#   STATIC_OUT     if set, also archive the objects into this static library
+#                  (liblapacke.a, for the link hook; not for windows)
+#   AR             archiver for STATIC_OUT (default: ar)
 set -euo pipefail
 
 if [[ $# -ne 4 ]]; then
@@ -35,6 +38,16 @@ out_file="${out_dir}/$(basename "$out_file")"
 CC="${CC:-cc}"
 EXTRA_CFLAGS="${EXTRA_CFLAGS:-}"
 EXTRA_LDFLAGS="${EXTRA_LDFLAGS:-}"
+AR="${AR:-ar}"
+static_out="${STATIC_OUT:-}"
+if [[ -n "$static_out" ]]; then
+  if [[ "$platform" == windows ]]; then
+    echo "STATIC_OUT is not supported for windows" >&2
+    exit 2
+  fi
+  static_dir="$(mkdir -p "$(dirname "$static_out")" && cd "$(dirname "$static_out")" && pwd)"
+  static_out="${static_dir}/$(basename "$static_out")"
+fi
 if [[ -z "${JOBS:-}" ]]; then
   JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 fi
@@ -99,6 +112,15 @@ obj_count="$(wc -l <"$objs_rsp" | tr -d ' ')"
 if [[ "$obj_count" -ne "$count" ]]; then
   echo "expected ${count} objects, got ${obj_count}" >&2
   exit 1
+fi
+
+if [[ -n "$static_out" ]]; then
+  # The same position-independent objects as the shared library, so the link
+  # hook can link them into a shared library with only the used functions.
+  echo "Archiving ${static_out}"
+  rm -f "$static_out"
+  # shellcheck disable=SC2046
+  "$AR" rcs "$static_out" $(cat "$objs_rsp")
 fi
 
 echo "Linking ${out_file}"

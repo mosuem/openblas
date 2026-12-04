@@ -59,7 +59,7 @@ Future<void> main(List<String> args) async {
     return;
   }
 
-  final artifacts = OpenBlasTarget.allArtifactNames;
+  final artifacts = OpenBlasTarget.allReleaseArtifactNames;
   final hashes = <String, String>{};
   final missing = <String>[];
 

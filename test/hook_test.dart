@@ -87,6 +87,13 @@ Uint8List syntheticBinaryPayload(OpenBlasTarget target, String label) {
   throw StateError('Unexpected target OS: ${target.os}');
 }
 
+/// Produces static library bytes (an archive without members) for the static
+/// release artifacts of [target].
+Uint8List syntheticStaticPayload(OpenBlasTarget target, String label) =>
+    Uint8List.fromList(
+      utf8.encode('!<arch>\nopenblas-test:${target.targetKey}:$label\n'),
+    );
+
 PackageUserDefines _userDefines(
   Map<String, Object?> defines, {
   Uri? basePath,
@@ -174,12 +181,20 @@ Future<BuildOutput> _invokeHookWithSharedDir({
 
 void main() {
   group('Manifest and default release URL integrity', () {
-    test('hashes.dart covers exact 22 artifacts with valid hex digests', () {
+    test('hashes.dart covers the 22 dynamic artifacts, and the 18 static '
+        'artifacts or none, with valid hex digests', () {
       expect(OpenBlasTarget.allTargets, hasLength(11));
       expect(OpenBlasTarget.allArtifactNames, hasLength(22));
+      expect(OpenBlasTarget.allStaticArtifactNames, hasLength(18));
+      expect(OpenBlasTarget.allReleaseArtifactNames, hasLength(40));
+      // Releases before the link hook have no static libraries.
+      final pinned = manifest.fileHashes.keys.toList();
       expect(
-        manifest.fileHashes.keys.toList(),
-        equals(OpenBlasTarget.allArtifactNames),
+        pinned,
+        anyOf(
+          equals(OpenBlasTarget.allArtifactNames),
+          equals(OpenBlasTarget.allReleaseArtifactNames),
+        ),
       );
       expect(manifest.version, isNotEmpty);
 
@@ -191,6 +206,35 @@ void main() {
           reason: 'Invalid digest for ${entry.key}: ${entry.value}',
         );
       }
+    });
+
+    test('static artifacts exist for every target except Windows', () {
+      for (final target in OpenBlasTarget.allTargets) {
+        final hasStatic = target.os != OS.windows;
+        expect(target.hasStaticArtifacts, hasStatic);
+        if (!hasStatic) {
+          expect(target.cblasStaticArtifactName, isNull);
+          expect(target.lapackeStaticArtifactName, isNull);
+          continue;
+        }
+        expect(
+          target.cblasStaticArtifactName,
+          'libopenblas-${target.targetKey}.a',
+        );
+        expect(
+          target.lapackeStaticArtifactName,
+          'liblapacke-${target.targetKey}.a',
+        );
+        expect(target.cblasStaticCanonicalName, 'libopenblas.a');
+        expect(target.lapackeStaticCanonicalName, 'liblapacke.a');
+      }
+      expect(
+        OpenBlasTarget.allReleaseArtifactNames.toSet(),
+        equals({
+          ...OpenBlasTarget.allArtifactNames,
+          ...OpenBlasTarget.allStaticArtifactNames,
+        }),
+      );
     });
 
     test('default release URL points to mosuem/openblas GitHub Releases', () {
@@ -915,6 +959,200 @@ void main() {
     });
   });
 
+  group('fetch mode with linking enabled', () {
+    const testVersion = 'v0.1.0-link';
+    late HttpServer server;
+    late Map<String, Uint8List> payloads;
+    late Map<String, String> dynamicHashes;
+    late Map<String, String> allHashes;
+    late List<String> requestedPaths;
+
+    setUp(() async {
+      payloads = <String, Uint8List>{};
+      dynamicHashes = <String, String>{};
+      allHashes = <String, String>{};
+      requestedPaths = <String>[];
+      for (final target in OpenBlasTarget.allTargets) {
+        for (final (name, bytes) in [
+          (target.cblasArtifactName, syntheticBinaryPayload(target, 'cblas')),
+          (
+            target.lapackeArtifactName,
+            syntheticBinaryPayload(target, 'lapacke'),
+          ),
+        ]) {
+          payloads[name] = bytes;
+          dynamicHashes[name] = allHashes[name] = sha256
+              .convert(bytes)
+              .toString();
+        }
+        if (target.hasStaticArtifacts) {
+          for (final (name, label) in [
+            (target.cblasStaticArtifactName!, 'cblas-static'),
+            (target.lapackeStaticArtifactName!, 'lapacke-static'),
+          ]) {
+            final bytes = syntheticStaticPayload(target, label);
+            payloads[name] = bytes;
+            allHashes[name] = sha256.convert(bytes).toString();
+          }
+        }
+      }
+
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        requestedPaths.add(request.uri.path);
+        final bytes = payloads[request.uri.pathSegments.last];
+        if (bytes == null) {
+          request.response.statusCode = HttpStatus.notFound;
+        } else {
+          request.response
+            ..statusCode = HttpStatus.ok
+            ..add(bytes);
+        }
+        await request.response.close();
+      });
+    });
+
+    tearDown(() async {
+      await server.close(force: true);
+    });
+
+    Future<void> runHook(
+      OpenBlasTarget target,
+      Map<String, String> hashes,
+      void Function(BuildOutput output) check, {
+      Map<String, Object?> defines = const {},
+    }) => testCodeBuildHook(
+      mainMethod: (args) => build_hook.runOpenBlasBuildHook(
+        args,
+        fileHashesOverride: hashes,
+        versionOverride: testVersion,
+      ),
+      linkingEnabled: true,
+      targetOS: target.os,
+      targetArchitecture: target.architecture,
+      targetIOSSdk: target.iosSdk ?? IOSSdk.iPhoneOS,
+      userDefines: _userDefines(<String, Object?>{
+        'releaseBaseUrl': 'http://127.0.0.1:${server.port}',
+        ...defines,
+      }),
+      check: (_, output) => check(output),
+    );
+
+    for (final target in OpenBlasTarget.allTargets.where(
+      (t) => t.hasStaticArtifacts,
+    )) {
+      test('sends the static libraries of ${target.targetKey} to the link '
+          'hook', () async {
+        await runHook(target, allHashes, (output) {
+          expect(
+            requestedPaths,
+            equals(<String>[
+              '/$testVersion/${target.cblasStaticArtifactName}',
+              '/$testVersion/${target.lapackeStaticArtifactName}',
+            ]),
+          );
+          expect(output.assets.code, isEmpty);
+          final forLinking = output.assets.encodedAssetsForLinking;
+          expect(forLinking.keys, equals(['openblas_lapacke']));
+          final byId = <String, CodeAsset>{
+            for (final asset in forLinking['openblas_lapacke']!)
+              CodeAsset.fromEncoded(asset).id: CodeAsset.fromEncoded(asset),
+          };
+          expect(byId, hasLength(2));
+          for (final (name, canonical, artifact) in [
+            (
+              cblasAssetName,
+              target.cblasStaticCanonicalName,
+              target.cblasStaticArtifactName!,
+            ),
+            (
+              lapackeAssetName,
+              target.lapackeStaticCanonicalName,
+              target.lapackeStaticArtifactName!,
+            ),
+          ]) {
+            final asset = byId['package:openblas_lapacke/$name']!;
+            expect(asset.linkMode, equals(StaticLinking()));
+            expect(p.basename(asset.file!.toFilePath()), equals(canonical));
+            expect(
+              File.fromUri(asset.file!).readAsBytesSync(),
+              equals(payloads[artifact]),
+            );
+          }
+        });
+      });
+    }
+
+    test(
+      'bundles the dynamic libraries if the static ones are not pinned',
+      () async {
+        await runHook(OpenBlasTarget.linuxX64, dynamicHashes, (output) {
+          expect(
+            requestedPaths,
+            equals(<String>[
+              '/$testVersion/libopenblas-linux-x64.so',
+              '/$testVersion/liblapacke-linux-x64.so',
+            ]),
+          );
+          expect(output.assets.encodedAssetsForLinking, isEmpty);
+          expect(output.assets.code, hasLength(2));
+          for (final asset in output.assets.code) {
+            expect(asset.linkMode, equals(DynamicLoadingBundled()));
+          }
+        });
+      },
+    );
+
+    for (final target in [
+      OpenBlasTarget.windowsX64,
+      OpenBlasTarget.windowsArm64,
+    ]) {
+      test(
+        'always bundles the dynamic libraries for ${target.targetKey}',
+        () async {
+          await runHook(target, allHashes, (output) {
+            expect(
+              requestedPaths,
+              equals(<String>[
+                '/$testVersion/${target.cblasArtifactName}',
+                '/$testVersion/${target.lapackeArtifactName}',
+              ]),
+            );
+            expect(output.assets.encodedAssetsForLinking, isEmpty);
+            expect(output.assets.code, hasLength(2));
+          });
+        },
+      );
+    }
+
+    test('local and system modes do not use the link hook', () async {
+      final artifactDir = await Directory.systemTemp.createTemp(
+        'openblas_link_local_',
+      );
+      addTearDown(() => artifactDir.delete(recursive: true));
+      await File(
+        p.join(artifactDir.path, 'libopenblas.so'),
+      ).writeAsBytes(payloads['libopenblas-linux-x64.so']!);
+      await File(
+        p.join(artifactDir.path, 'liblapacke.so'),
+      ).writeAsBytes(payloads['liblapacke-linux-x64.so']!);
+
+      for (final defines in <Map<String, Object?>>[
+        {'buildMode': 'local', 'localPath': artifactDir.path},
+        {'buildMode': 'system'},
+      ]) {
+        await runHook(OpenBlasTarget.linuxX64, allHashes, (output) {
+          expect(output.assets.encodedAssetsForLinking, isEmpty);
+          expect(output.assets.code, hasLength(2));
+          for (final asset in output.assets.code) {
+            expect(asset.linkMode, isNot(equals(StaticLinking())));
+          }
+        }, defines: defines);
+      }
+      expect(requestedPaths, isEmpty);
+    });
+  });
+
   group('SHA-256 mismatch, HTTP 404, cache reuse & corrupt-cache recovery', () {
     const testVersion = 'v0.1.0-cache';
     late Directory tempDir;
@@ -1265,6 +1503,18 @@ void main() {
           await File(
             p.join(artifactDir.path, target.lapackeArtifactName),
           ).writeAsBytes(lapackeBytes);
+
+          if (target.hasStaticArtifacts) {
+            for (final (name, label) in [
+              (target.cblasStaticArtifactName!, 'regen-cblas-static'),
+              (target.lapackeStaticArtifactName!, 'regen-lapacke-static'),
+            ]) {
+              final bytes = syntheticStaticPayload(target, label);
+              payloadByName[name] = bytes;
+              expectedHashes[name] = sha256.convert(bytes).toString();
+              await File(p.join(artifactDir.path, name)).writeAsBytes(bytes);
+            }
+          }
         }
 
         // 1. Test --dir mode.
@@ -1339,9 +1589,9 @@ void main() {
         );
         expect(await File(httpOutputPath).readAsString(), equals(dirGenerated));
 
-        // 3. Test incomplete directory (21/22 files) refuses to overwrite.
+        // 3. Test incomplete directory (39/40 files) refuses to overwrite.
         await File(
-          p.join(artifactDir.path, OpenBlasTarget.allArtifactNames.last),
+          p.join(artifactDir.path, OpenBlasTarget.allReleaseArtifactNames.last),
         ).delete();
         final sentinelFile = File(p.join(tempDir.path, 'sentinel_hashes.dart'));
         const sentinelContent = '// DO NOT OVERWRITE\n';

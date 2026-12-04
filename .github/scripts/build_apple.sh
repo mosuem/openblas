@@ -2,7 +2,8 @@
 # Builds libopenblas.dylib + liblapacke.dylib for macOS or iOS with the
 # OpenBLAS Makefile, with @rpath install names so that both libraries load
 # side by side (and get rewritten correctly when Flutter wraps them into
-# frameworks).
+# frameworks), plus the static libopenblas.a + liblapacke.a that the link hook
+# links into tree-shaken dynamic libraries.
 #
 # Usage:
 #   build_apple.sh <openblas-src-dir> <out-dir> <target-key> <cc> <cc-flags> \
@@ -53,8 +54,10 @@ stage="$(mktemp -d)"
 cp "$src_dir/libopenblas.dylib" "$stage/libopenblas.dylib"
 install_name_tool -id @rpath/libopenblas.dylib "$stage/libopenblas.dylib"
 
-CC="$cc" EXTRA_CFLAGS="$cc_flags" "$script_dir/build_lapacke.sh" \
-  "$src_dir" "$stage" darwin "$stage/liblapacke.dylib"
+CC="$cc" EXTRA_CFLAGS="$cc_flags" AR="$(xcrun --find ar)" \
+  STATIC_OUT="$out_dir/liblapacke-${target_key}.a" \
+  "$script_dir/build_lapacke.sh" "$src_dir" "$stage" darwin \
+  "$stage/liblapacke.dylib"
 
 for lib in libopenblas liblapacke; do
   strip -x "$stage/${lib}.dylib"
@@ -62,5 +65,9 @@ for lib in libopenblas liblapacke; do
   codesign --force --sign - "$stage/${lib}.dylib"
   cp "$stage/${lib}.dylib" "$out_dir/${lib}-${target_key}.dylib"
 done
+# Keep the symbols of the static libraries for linking.
+cp "$src_dir/libopenblas.a" "$out_dir/libopenblas-${target_key}.a"
+strip -S "$out_dir/libopenblas-${target_key}.a" \
+  "$out_dir/liblapacke-${target_key}.a"
 rm -rf "$stage" "$wrapper_dir"
 ls -la "$out_dir"

@@ -11,7 +11,9 @@
 library;
 
 import 'dart:ffi' as ffi;
+import 'package:meta/meta.dart' as meta;
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -41,6 +43,7 @@ external int LAPACKE_cgeev(
   int ldvr,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -76,6 +79,7 @@ external int LAPACKE_cgeev_work(
   ffi.Pointer<ffi.Float> rwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -105,6 +109,7 @@ external int LAPACKE_cgelsd(
   ffi.Pointer<ffi.Int32> rank,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -142,6 +147,7 @@ external int LAPACKE_cgelsd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -161,6 +167,7 @@ external int LAPACKE_cgeqrf(
   ffi.Pointer<lapack_complex_float> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -184,6 +191,7 @@ external int LAPACKE_cgeqrf_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -213,6 +221,7 @@ external int LAPACKE_cgesdd(
   int ldvt,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -250,6 +259,7 @@ external int LAPACKE_cgesdd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -273,6 +283,7 @@ external int LAPACKE_cgesv(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -296,6 +307,7 @@ external int LAPACKE_cgesv_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -329,6 +341,7 @@ external int LAPACKE_cgesvd(
   ffi.Pointer<ffi.Float> superb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -366,6 +379,7 @@ external int LAPACKE_cgesvd_work(
   ffi.Pointer<ffi.Float> rwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -385,6 +399,7 @@ external int LAPACKE_cgetrf(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -404,6 +419,7 @@ external int LAPACKE_cgetrf_work(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -421,6 +437,7 @@ external int LAPACKE_cgetri(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -442,6 +459,7 @@ external int LAPACKE_cgetri_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -463,6 +481,7 @@ external int LAPACKE_cheevd(
   ffi.Pointer<ffi.Float> w,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -496,6 +515,7 @@ external int LAPACKE_cheevd_work(
   int liwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -513,6 +533,7 @@ external int LAPACKE_cpotrf(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -530,6 +551,7 @@ external int LAPACKE_cpotrf_work(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -553,6 +575,7 @@ external int LAPACKE_cpotrs(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -576,6 +599,7 @@ external int LAPACKE_cpotrs_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -597,6 +621,7 @@ external int LAPACKE_cungqr(
   ffi.Pointer<lapack_complex_float> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -622,6 +647,7 @@ external int LAPACKE_cungqr_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -653,6 +679,7 @@ external int LAPACKE_dgeev(
   int ldvr,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -688,6 +715,7 @@ external int LAPACKE_dgeev_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -717,6 +745,7 @@ external int LAPACKE_dgelsd(
   ffi.Pointer<ffi.Int32> rank,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -752,6 +781,7 @@ external int LAPACKE_dgelsd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -771,6 +801,7 @@ external int LAPACKE_dgeqrf(
   ffi.Pointer<ffi.Double> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -794,6 +825,7 @@ external int LAPACKE_dgeqrf_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -823,6 +855,7 @@ external int LAPACKE_dgesdd(
   int ldvt,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -858,6 +891,7 @@ external int LAPACKE_dgesdd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -881,6 +915,7 @@ external int LAPACKE_dgesv(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -904,6 +939,7 @@ external int LAPACKE_dgesv_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -937,6 +973,7 @@ external int LAPACKE_dgesvd(
   ffi.Pointer<ffi.Double> superb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -972,6 +1009,7 @@ external int LAPACKE_dgesvd_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -991,6 +1029,7 @@ external int LAPACKE_dgetrf(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1010,6 +1049,7 @@ external int LAPACKE_dgetrf_work(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1027,6 +1067,7 @@ external int LAPACKE_dgetri(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1048,6 +1089,7 @@ external int LAPACKE_dgetri_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1069,6 +1111,7 @@ external int LAPACKE_dorgqr(
   ffi.Pointer<ffi.Double> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1094,6 +1137,7 @@ external int LAPACKE_dorgqr_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1111,6 +1155,7 @@ external int LAPACKE_dpotrf(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1128,6 +1173,7 @@ external int LAPACKE_dpotrf_work(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1151,6 +1197,7 @@ external int LAPACKE_dpotrs(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1174,6 +1221,7 @@ external int LAPACKE_dpotrs_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1195,6 +1243,7 @@ external int LAPACKE_dsyevd(
   ffi.Pointer<ffi.Double> w,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1224,6 +1273,7 @@ external int LAPACKE_dsyevd_work(
   int liwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1255,6 +1305,7 @@ external int LAPACKE_sgeev(
   int ldvr,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1290,6 +1341,7 @@ external int LAPACKE_sgeev_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1319,6 +1371,7 @@ external int LAPACKE_sgelsd(
   ffi.Pointer<ffi.Int32> rank,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1354,6 +1407,7 @@ external int LAPACKE_sgelsd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1373,6 +1427,7 @@ external int LAPACKE_sgeqrf(
   ffi.Pointer<ffi.Float> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1396,6 +1451,7 @@ external int LAPACKE_sgeqrf_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1425,6 +1481,7 @@ external int LAPACKE_sgesdd(
   int ldvt,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1460,6 +1517,7 @@ external int LAPACKE_sgesdd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1483,6 +1541,7 @@ external int LAPACKE_sgesv(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1506,6 +1565,7 @@ external int LAPACKE_sgesv_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1539,6 +1599,7 @@ external int LAPACKE_sgesvd(
   ffi.Pointer<ffi.Float> superb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1574,6 +1635,7 @@ external int LAPACKE_sgesvd_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1593,6 +1655,7 @@ external int LAPACKE_sgetrf(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1612,6 +1675,7 @@ external int LAPACKE_sgetrf_work(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1629,6 +1693,7 @@ external int LAPACKE_sgetri(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1650,6 +1715,7 @@ external int LAPACKE_sgetri_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1671,6 +1737,7 @@ external int LAPACKE_sorgqr(
   ffi.Pointer<ffi.Float> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1696,6 +1763,7 @@ external int LAPACKE_sorgqr_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1713,6 +1781,7 @@ external int LAPACKE_spotrf(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1730,6 +1799,7 @@ external int LAPACKE_spotrf_work(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1753,6 +1823,7 @@ external int LAPACKE_spotrs(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1776,6 +1847,7 @@ external int LAPACKE_spotrs_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1797,6 +1869,7 @@ external int LAPACKE_ssyevd(
   ffi.Pointer<ffi.Float> w,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1826,6 +1899,7 @@ external int LAPACKE_ssyevd_work(
   int liwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1855,6 +1929,7 @@ external int LAPACKE_zgeev(
   int ldvr,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1890,6 +1965,7 @@ external int LAPACKE_zgeev_work(
   ffi.Pointer<ffi.Double> rwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1919,6 +1995,7 @@ external int LAPACKE_zgelsd(
   ffi.Pointer<ffi.Int32> rank,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1956,6 +2033,7 @@ external int LAPACKE_zgelsd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1975,6 +2053,7 @@ external int LAPACKE_zgeqrf(
   ffi.Pointer<lapack_complex_double> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -1998,6 +2077,7 @@ external int LAPACKE_zgeqrf_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2027,6 +2107,7 @@ external int LAPACKE_zgesdd(
   int ldvt,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2064,6 +2145,7 @@ external int LAPACKE_zgesdd_work(
   ffi.Pointer<ffi.Int32> iwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2087,6 +2169,7 @@ external int LAPACKE_zgesv(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2110,6 +2193,7 @@ external int LAPACKE_zgesv_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2143,6 +2227,7 @@ external int LAPACKE_zgesvd(
   ffi.Pointer<ffi.Double> superb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2180,6 +2265,7 @@ external int LAPACKE_zgesvd_work(
   ffi.Pointer<ffi.Double> rwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2199,6 +2285,7 @@ external int LAPACKE_zgetrf(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2218,6 +2305,7 @@ external int LAPACKE_zgetrf_work(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2235,6 +2323,7 @@ external int LAPACKE_zgetri(
   ffi.Pointer<ffi.Int32> ipiv,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2256,6 +2345,7 @@ external int LAPACKE_zgetri_work(
   int lwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2277,6 +2367,7 @@ external int LAPACKE_zheevd(
   ffi.Pointer<ffi.Double> w,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2310,6 +2401,7 @@ external int LAPACKE_zheevd_work(
   int liwork,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2327,6 +2419,7 @@ external int LAPACKE_zpotrf(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2344,6 +2437,7 @@ external int LAPACKE_zpotrf_work(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2367,6 +2461,7 @@ external int LAPACKE_zpotrs(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2390,6 +2485,7 @@ external int LAPACKE_zpotrs_work(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
@@ -2411,6 +2507,7 @@ external int LAPACKE_zungqr(
   ffi.Pointer<lapack_complex_double> tau,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Int32 Function(
     ffi.Int,
