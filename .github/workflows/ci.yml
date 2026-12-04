@@ -68,6 +68,10 @@ jobs:
       - name: Run unit, hook, and conformance tests
         run: dart test -r expanded
 
+      # Tests which must not run while other tests fork processes.
+      - name: Run the serial tests
+        run: dart test -r expanded --run-skipped -t serial
+
   # The `fetch` build mode downloads the libraries pinned in hashes.dart, which
   # artifacts-build.yml builds from the upstream release it pins. A release of
   # the package mustn't ship libraries of another OpenBLAS release, so this

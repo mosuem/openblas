@@ -1,6 +1,11 @@
 # Tags used by the NumPy/SciPy differential conformance suite in
 # test/conformance/ (requires python3 with numpy and scipy; see README).
 tags:
+  serial:
+    description: >-
+      Multi-threaded OpenBLAS tests which must not run while other tests fork
+      processes, see test/thread_stack_test.dart.
+    skip: Run separately with `dart test --run-skipped -t serial`.
   tier1:
     description: Core feature coverage against the reference oracle
   tier2:
