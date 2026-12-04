@@ -586,14 +586,17 @@ jobs:
           grep -F 'gemm(A, A)       = [10.0, 5.0, 5.0, 5.0]' output.txt
           grep -F 'singular solve' output.txt
 
-      # The package's own tests use the system OpenBLAS, so run the test of
-      # the multi-threaded drivers against the freshly built libraries.
-      - name: Run the parallel LAPACK test against the artifacts
+      # The package's own tests use the system OpenBLAS, so run the tests of
+      # the multi-threaded drivers and the fork handler against the freshly
+      # built libraries.
+      - name: Run the parallel LAPACK tests against the artifacts
         working-directory: consumer
+        # A regression would hang instead of failing.
+        timeout-minutes: 15
         run: |
           mkdir -p test
-          cp ../openblas/test/thread_stack_test.dart test/
-          dart test --run-skipped test/thread_stack_test.dart
+          cp ../openblas/test/thread_stack_test.dart ../openblas/test/fork_test.dart test/
+          dart test --run-skipped test/thread_stack_test.dart test/fork_test.dart
 
       # Serves the artifacts as a release and runs `dart build cli`, so that
       # hook/link.dart links tree-shaken libraries from the static libraries.

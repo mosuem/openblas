@@ -44,6 +44,11 @@ process in another test (such as the oracle) while it runs shuts down the
 OpenBLAS thread pool and hangs it. Run it separately with
 `dart test --run-skipped -t serial`.
 
+`test/fork_test.dart` checks that starting a process does not hang a
+multi-threaded call in another isolate. It is tagged `prebuilt`, as only the
+prebuilt libraries patch the fork handler of OpenBLAS, and `artifacts-build.yml`
+runs it against them.
+
 The conformance tests need Python 3 with `numpy` and `scipy`. If that is not
 the `python3` on `PATH`, point `ORACLE_PYTHON` at the right interpreter:
 
