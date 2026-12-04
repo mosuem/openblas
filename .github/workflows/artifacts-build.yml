@@ -59,10 +59,17 @@ env:
   # Shared OpenBLAS configuration for every target: no Fortran compiler
   # (LAPACK is built from its C translation), 32-bit integer interface,
   # pthread/Win32 threading with up to 64 threads, LAPACKE built separately.
+  #
+  # GETRF_MEM_ALLOC_THRESHOLD=32 makes the parallel LU factorization
+  # (getrf_parallel.c) allocate its job arrays on the heap, like the level 3
+  # BLAS and Cholesky drivers already do with the default
+  # BLAS3_MEM_ALLOC_THRESHOLD of 32. With 64 threads they take ~0.5 MB of stack
+  # per recursion level otherwise, which overflows the stack of the threads
+  # Dart runs isolates on. Windows already uses 32 (see common.h).
   OPENBLAS_MAKE_FLAGS: >-
     NOFORTRAN=1 C_LAPACK=1 NO_LAPACKE=1 INTERFACE64=0 BINARY=64
     USE_THREAD=1 USE_OPENMP=0 NUM_THREADS=64 USE_LOCKING=1
-    FIXED_LIBNAME=1 NO_AFFINITY=1
+    FIXED_LIBNAME=1 NO_AFFINITY=1 CFLAGS=-DGETRF_MEM_ALLOC_THRESHOLD=32
 
 jobs:
   # Pull requests only build the libraries when they change the native build.
@@ -564,6 +571,8 @@ jobs:
           dependencies:
             openblas_lapacke:
               path: ${root}/openblas
+          dev_dependencies:
+            test: ^1.26.0
           hooks:
             user_defines:
               openblas_lapacke:
@@ -577,12 +586,21 @@ jobs:
           grep -F 'gemm(A, A)       = [10.0, 5.0, 5.0, 5.0]' output.txt
           grep -F 'singular solve' output.txt
 
+      # The package's own tests use the system OpenBLAS, so run the test of
+      # the multi-threaded drivers against the freshly built libraries.
+      - name: Run the parallel LAPACK test against the artifacts
+        working-directory: consumer
+        run: |
+          mkdir -p test
+          cp ../openblas/test/thread_stack_test.dart test/
+          dart test --run-skipped test/thread_stack_test.dart
+
       # Serves the artifacts as a release and runs `dart build cli`, so that
       # hook/link.dart links tree-shaken libraries from the static libraries.
       - name: Tree-shake through the link hook (fetch mode, dart build cli)
         if: runner.os != 'Windows'
         run: |
-          bash openblas/.github/scripts/tree_shaking_smoke.sh openblas prebuilt tree-shaking
+          bash -x openblas/.github/scripts/tree_shaking_smoke.sh openblas prebuilt tree-shaking
 
   release:
     name: Verify checksums and publish GitHub Release

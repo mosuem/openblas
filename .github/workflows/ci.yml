@@ -68,6 +68,15 @@ jobs:
       - name: Run unit, hook, and conformance tests
         run: dart test -r expanded
 
+      # Tests which must not run while other tests fork processes. Not on
+      # macOS, where the multi-threaded drivers of Homebrew's OpenBLAS (built
+      # with OpenMP) hang in it; artifacts-build.yml runs it against the
+      # prebuilt libraries on every platform.
+      - name: Run the serial tests
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: dart test -r expanded --run-skipped -t serial
+
   # The `fetch` build mode downloads the libraries pinned in hashes.dart, which
   # artifacts-build.yml builds from the upstream release it pins. A release of
   # the package mustn't ship libraries of another OpenBLAS release, so this
