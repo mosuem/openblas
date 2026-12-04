@@ -23,6 +23,16 @@ mkdir -p "$3"
 work_dir="$(cd "$3" && pwd)"
 tag=binaries-smoke
 
+# Runs a command quietly, but prints its output if it fails.
+quiet() {
+  "$@" >"$work_dir/command.log" 2>&1 || {
+    status=$?
+    echo "Failed ($status): $*" >&2
+    cat "$work_dir/command.log" >&2
+    return "$status"
+  }
+}
+
 rm -rf "$work_dir/release" "$work_dir/openblas" "$work_dir/consumer"
 mkdir -p "$work_dir/release/$tag"
 cp "$prebuilt_dir"/* "$work_dir/release/$tag/"
@@ -49,9 +59,9 @@ mkdir -p "$work_dir/openblas"
   (cd "$work_dir/openblas" && tar -xf -)
 (
   cd "$work_dir/openblas"
-  dart pub get >/dev/null
-  dart run tool/regenerate_hashes.dart --dir "$work_dir/release/$tag" \
-    --version "$tag" --allow-partial >/dev/null 2>&1
+  quiet dart pub get
+  quiet dart run tool/regenerate_hashes.dart --dir "$work_dir/release/$tag" \
+    --version "$tag" --allow-partial
 )
 
 mkdir -p "$work_dir/consumer/bin"
@@ -84,16 +94,18 @@ void main() {
   if (maps.existsSync()) {
     final libraries = {
       for (final line in maps.readAsLinesSync())
-        if (line.contains('openblas') || line.contains('lapacke'))
-          line.split(' ').last,
-    };
-    print('mapped: ${libraries.map((l) => l.split('/').last).toList()}');
+        if (line.split('/').last case final name
+            when name.startsWith('libopenblas') ||
+                name.startsWith('liblapacke'))
+          name,
+    }.toList()..sort();
+    print('mapped: $libraries');
   }
 }
 EOF
 
 cd "$work_dir/consumer"
-dart pub get >/dev/null
+quiet dart pub get
 dart build cli
 # `dart build` does not print the output of the hooks.
 link_log="$(grep -ls 'openblas_lapacke: keeping' .dart_tool/hooks_runner/openblas_lapacke/*/stdout.txt || true)"
@@ -117,15 +129,16 @@ case "$(uname -s)" in
     readelf -d "$lapacke" | tee readelf.txt
     grep -qE 'NEEDED.*\[libopenblas\.so\]' readelf.txt
     # One OpenBLAS in the process, used by both bindings.
-    grep -qF "mapped: [libopenblas.so, liblapacke.so]" output.txt ||
-      grep -qF "mapped: [liblapacke.so, libopenblas.so]" output.txt
+    grep -qF "mapped: [liblapacke.so, libopenblas.so]" output.txt
     exports() { nm -D --defined-only "$1" | wc -l; }
     ;;
   Darwin)
     openblas="$bundle/lib/libopenblas.dylib"
     lapacke="$bundle/lib/liblapacke.dylib"
     otool -L "$lapacke" | tee otool.txt
-    grep -qF '@rpath/libopenblas.dylib' otool.txt
+    # `dart build` rewrites the install names, for example to
+    # @rpath/lib/libopenblas.dylib.
+    tail -n +2 otool.txt | grep -qE '@rpath/(.*/)?libopenblas\.dylib'
     exports() { nm -gU "$1" | wc -l; }
     ;;
 esac
