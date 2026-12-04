@@ -1,3 +1,7 @@
+## 0.1.3-wip
+
+- Restructure the README, and move the development and release docs to CONTRIBUTING.md and RELEASING.md.
+
 ## 0.1.2
 
 - Add status badges to the README.
