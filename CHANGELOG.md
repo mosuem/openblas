@@ -1,3 +1,7 @@
+## 0.1.4-wip
+
+- Tree-shake the native libraries when linking is enabled (`dart build cli`, and Flutter profile and release builds): the build hook downloads static libraries, and the new link hook links them with only the functions the app uses. This needs a C toolchain, and falls back to the prebuilt dynamic libraries otherwise. Windows is not tree-shaken. The prebuilt binaries now include the static libraries.
+
 ## 0.1.3
 
 - Restructure the README, and move the development and release docs to CONTRIBUTING.md and RELEASING.md.

@@ -9,7 +9,9 @@
 library;
 
 import 'dart:ffi' as ffi;
+import 'package:meta/meta.dart' as meta;
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -29,6 +31,7 @@ external void cblas_caxpy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -46,6 +49,7 @@ external void cblas_ccopy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -65,6 +69,7 @@ external void cblas_cdotc_sub(
   ffi.Pointer<ffi.Void> ret,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -84,6 +89,7 @@ external void cblas_cdotu_sub(
   ffi.Pointer<ffi.Void> ret,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -119,6 +125,7 @@ external void cblas_cgemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -150,6 +157,7 @@ external void cblas_cgemv(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -177,6 +185,7 @@ external void cblas_cgerc(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -204,6 +213,7 @@ external void cblas_cgeru(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -237,6 +247,7 @@ external void cblas_chemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -266,6 +277,7 @@ external void cblas_chemv(
   int incY,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -295,6 +307,7 @@ external void cblas_cherk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -310,6 +323,7 @@ external void cblas_cscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(blasint, ffi.Float, ffi.Pointer<ffi.Void>, blasint)
 >()
@@ -320,6 +334,7 @@ external void cblas_csscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -337,6 +352,7 @@ external void cblas_cswap(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -370,6 +386,7 @@ external void cblas_csymm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -399,6 +416,7 @@ external void cblas_csyrk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -430,6 +448,7 @@ external void cblas_ctrmm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -455,6 +474,7 @@ external void cblas_ctrmv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -486,6 +506,7 @@ external void cblas_ctrsm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -511,9 +532,11 @@ external void cblas_ctrsv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Double Function(blasint, ffi.Pointer<ffi.Double>, blasint)>()
 external double cblas_dasum(int n, ffi.Pointer<ffi.Double> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -533,6 +556,7 @@ external void cblas_daxpy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -550,6 +574,7 @@ external void cblas_dcopy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Double Function(
     blasint,
@@ -567,6 +592,7 @@ external double cblas_ddot(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -602,6 +628,7 @@ external void cblas_dgemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -633,6 +660,7 @@ external void cblas_dgemv(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -660,9 +688,11 @@ external void cblas_dger(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Double Function(blasint, ffi.Pointer<ffi.Double>, blasint)>()
 external double cblas_dnrm2(int N, ffi.Pointer<ffi.Double> X, int incX);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(blasint, ffi.Double, ffi.Pointer<ffi.Double>, blasint)
 >()
@@ -673,6 +703,7 @@ external void cblas_dscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -690,6 +721,7 @@ external void cblas_dswap(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -723,6 +755,7 @@ external void cblas_dsymm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -752,6 +785,7 @@ external void cblas_dsymv(
   int incY,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -781,6 +815,7 @@ external void cblas_dsyrk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -812,6 +847,7 @@ external void cblas_dtrmm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -837,6 +873,7 @@ external void cblas_dtrmv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -868,6 +905,7 @@ external void cblas_dtrsm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -893,27 +931,35 @@ external void cblas_dtrsv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Double Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external double cblas_dzasum(int n, ffi.Pointer<ffi.Void> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Double Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external double cblas_dznrm2(int N, ffi.Pointer<ffi.Void> X, int incX);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Size Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external int cblas_icamax(int n, ffi.Pointer<ffi.Void> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Size Function(blasint, ffi.Pointer<ffi.Double>, blasint)>()
 external int cblas_idamax(int n, ffi.Pointer<ffi.Double> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Size Function(blasint, ffi.Pointer<ffi.Float>, blasint)>()
 external int cblas_isamax(int n, ffi.Pointer<ffi.Float> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Size Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external int cblas_izamax(int n, ffi.Pointer<ffi.Void> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Float Function(blasint, ffi.Pointer<ffi.Float>, blasint)>()
 external double cblas_sasum(int n, ffi.Pointer<ffi.Float> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -933,12 +979,15 @@ external void cblas_saxpy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Float Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external double cblas_scasum(int n, ffi.Pointer<ffi.Void> x, int incx);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Float Function(blasint, ffi.Pointer<ffi.Void>, blasint)>()
 external double cblas_scnrm2(int N, ffi.Pointer<ffi.Void> X, int incX);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -956,6 +1005,7 @@ external void cblas_scopy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Float Function(
     blasint,
@@ -973,6 +1023,7 @@ external double cblas_sdot(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1008,6 +1059,7 @@ external void cblas_sgemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1039,6 +1091,7 @@ external void cblas_sgemv(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1066,9 +1119,11 @@ external void cblas_sger(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Float Function(blasint, ffi.Pointer<ffi.Float>, blasint)>()
 external double cblas_snrm2(int N, ffi.Pointer<ffi.Float> X, int incX);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(blasint, ffi.Float, ffi.Pointer<ffi.Float>, blasint)
 >()
@@ -1079,6 +1134,7 @@ external void cblas_sscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1096,6 +1152,7 @@ external void cblas_sswap(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1129,6 +1186,7 @@ external void cblas_ssymm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1158,6 +1216,7 @@ external void cblas_ssymv(
   int incY,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1187,6 +1246,7 @@ external void cblas_ssyrk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1218,6 +1278,7 @@ external void cblas_strmm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1243,6 +1304,7 @@ external void cblas_strmv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1274,6 +1336,7 @@ external void cblas_strsm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1299,6 +1362,7 @@ external void cblas_strsv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1318,6 +1382,7 @@ external void cblas_zaxpy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1335,6 +1400,7 @@ external void cblas_zcopy(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1354,6 +1420,7 @@ external void cblas_zdotc_sub(
   ffi.Pointer<ffi.Void> ret,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1373,6 +1440,7 @@ external void cblas_zdotu_sub(
   ffi.Pointer<ffi.Void> ret,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(blasint, ffi.Double, ffi.Pointer<ffi.Void>, blasint)
 >()
@@ -1383,6 +1451,7 @@ external void cblas_zdscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1418,6 +1487,7 @@ external void cblas_zgemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1449,6 +1519,7 @@ external void cblas_zgemv(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1476,6 +1547,7 @@ external void cblas_zgerc(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1503,6 +1575,7 @@ external void cblas_zgeru(
   int lda,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1536,6 +1609,7 @@ external void cblas_zhemm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1565,6 +1639,7 @@ external void cblas_zhemv(
   int incY,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1594,6 +1669,7 @@ external void cblas_zherk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1609,6 +1685,7 @@ external void cblas_zscal(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     blasint,
@@ -1626,6 +1703,7 @@ external void cblas_zswap(
   int incy,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1659,6 +1737,7 @@ external void cblas_zsymm(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1688,6 +1767,7 @@ external void cblas_zsyrk(
   int ldc,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1719,6 +1799,7 @@ external void cblas_ztrmm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1744,6 +1825,7 @@ external void cblas_ztrmv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1775,6 +1857,7 @@ external void cblas_ztrsm(
   int ldb,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     ffi.UnsignedInt,
@@ -1800,24 +1883,31 @@ external void cblas_ztrsv(
   int incX,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<ffi.Char> Function()>()
 external ffi.Pointer<ffi.Char> openblas_get_config();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<ffi.Char> Function()>()
 external ffi.Pointer<ffi.Char> openblas_get_corename();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function()>()
 external int openblas_get_num_procs();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function()>()
 external int openblas_get_num_threads();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function()>()
 external int openblas_get_parallel();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Int)>()
 external void openblas_set_num_threads(int num_threads);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function(ffi.Int)>()
 external int openblas_set_num_threads_local(int num_threads);
 

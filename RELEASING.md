@@ -10,13 +10,25 @@ as long as the checks pass.
 upstream tarball for all 11 targets. Each target gets two libraries:
 `libopenblas` (BLAS, CBLAS, and LAPACK via `C_LAPACK`) and a standalone
 `liblapacke`, which links against `libopenblas` by its canonical name with an
-`$ORIGIN` / `@loader_path` rpath. That makes 22 libraries plus a
+`$ORIGIN` / `@loader_path` rpath.
+
+Except for Windows, each target also gets the static `libopenblas.a` and
+`liblapacke.a`, built from the same objects. `hook/link.dart` links them into
+tree-shaken dynamic libraries when linking is enabled. Windows is built with
+MinGW, whose static libraries the MSVC linker can't use, so it only has the
+dynamic ones. That makes 22 dynamic and 18 static libraries plus a
 `SHA256SUMS.txt`.
 
 On pull requests which touch the native build, it only builds and smoke-tests
-them. On `main`, it publishes them as an immutable
+them, which includes running `dart build cli` through the link hook with
+`.github/scripts/tree_shaking_smoke.sh` on Linux and macOS. On `main`, it
+publishes them as an immutable
 `binaries-<openblas version>-<date>-<commit>` release and opens a pull request
 which pins their tag and hashes in `lib/src/hook_helpers/hashes.dart`.
+
+`hook/build.dart` only sends the static libraries to the link hook if their
+hashes are pinned, so pinning a release from before the static libraries
+existed keeps working, just without tree-shaking.
 
 `ci.yml` fails for a release version whose pinned libraries were not built
 from the OpenBLAS version that `artifacts-build.yml` pins.

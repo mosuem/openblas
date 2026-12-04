@@ -19,6 +19,7 @@ Thumbs.db
 *.so.*
 *.dylib
 *.dll
+*.a
 
 # Benchmarks: nested runner packages are development-only; only the results
 # document (linked from README.md) is published.

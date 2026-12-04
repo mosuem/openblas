@@ -2,8 +2,11 @@
 # Verifies the exported symbols and dynamic linkage of an OpenBLAS + LAPACKE
 # artifact pair so that broken binaries are never released.
 #
-# Usage: check_artifacts.sh <format> <openblas-lib> <lapacke-lib>
+# Usage: check_artifacts.sh <format> <openblas-lib> <lapacke-lib> \
+#          [<openblas-static-lib> <lapacke-static-lib>]
 #   format: elf | macho | pe
+#
+# The static libraries (for the link hook) are checked for the same symbols.
 #
 # Environment:
 #   NM        nm-compatible tool (default: nm)
@@ -16,6 +19,8 @@ set -euo pipefail
 format="$1"
 openblas="$2"
 lapacke="$3"
+openblas_static="${4:-}"
+lapacke_static="${5:-}"
 NM="${NM:-nm}"
 READELF="${READELF:-readelf}"
 OBJDUMP="${OBJDUMP:-objdump}"
@@ -81,6 +86,29 @@ check_exports() {
 
 check_exports "$openblas" "${openblas_required[@]}"
 check_exports "$lapacke" "${lapacke_required[@]}"
+
+if [[ -n "$openblas_static" ]]; then
+  static_symbols() {
+    case "$format" in
+      elf) "$NM" -g --defined-only "$1" 2>/dev/null | awk 'NF == 3 {print $3}' ;;
+      macho) "$NM" -gU "$1" 2>/dev/null | awk 'NF == 3 {print $3}' | sed 's/^_//' ;;
+      *) fail "static libraries are not supported for $format" ;;
+    esac
+  }
+  for pair in "$openblas_static:openblas" "$lapacke_static:lapacke"; do
+    lib="${pair%:*}"
+    syms="$(static_symbols "$lib" | LC_ALL=C sort -u)"
+    echo "$lib defines $(wc -l <<<"$syms" | tr -d ' ') symbols"
+    if [[ "${pair##*:}" == openblas ]]; then
+      required=("${openblas_required[@]}")
+    else
+      required=("${lapacke_required[@]}")
+    fi
+    for s in "${required[@]}"; do
+      grep -qx "$s" <<<"$syms" || fail "$lib does not define $s"
+    done
+  done
+fi
 # The CBLAS asset must not also carry LAPACKE (that lives in its own asset).
 if grep -qx 'LAPACKE_dgesv' <<<"$(exported_symbols "$openblas")"; then
   fail "$openblas unexpectedly exports LAPACKE_dgesv"

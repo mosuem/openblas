@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Builds libopenblas.so + liblapacke.so for Linux with the OpenBLAS Makefile.
+# Builds libopenblas.so + liblapacke.so for Linux with the OpenBLAS Makefile,
+# plus the static libopenblas.a + liblapacke.a that the link hook links into
+# tree-shaken shared libraries.
 #
 # Intended to run inside a manylinux_2_28 container (glibc 2.28 baseline) so
 # the resulting binaries load on all mainstream distributions from 2019 on,
@@ -30,14 +32,21 @@ make -C "$src_dir" -j"$jobs" "$@" shared
 # libopenblas.so (the canonical name used by the Dart build hook).
 test -f "$src_dir/libopenblas.so"
 cp "$src_dir/libopenblas.so" "$out_dir/libopenblas-${target_key}.so"
+# libopenblas.so is linked from the objects in libopenblas.a, so they are
+# position independent.
+cp "$src_dir/libopenblas.a" "$out_dir/libopenblas-${target_key}.a"
 
 # liblapacke links against the canonical name, so stage it under that name.
 stage="$(mktemp -d)"
 cp "$src_dir/libopenblas.so" "$stage/libopenblas.so"
-CC=gcc "$script_dir/build_lapacke.sh" "$src_dir" "$stage" linux \
+CC=gcc STATIC_OUT="$out_dir/liblapacke-${target_key}.a" \
+  "$script_dir/build_lapacke.sh" "$src_dir" "$stage" linux \
   "$out_dir/liblapacke-${target_key}.so"
 rm -rf "$stage"
 
 strip --strip-unneeded "$out_dir/libopenblas-${target_key}.so" \
   "$out_dir/liblapacke-${target_key}.so"
+# Keep the symbols of the static libraries for linking.
+strip --strip-debug "$out_dir/libopenblas-${target_key}.a" \
+  "$out_dir/liblapacke-${target_key}.a"
 ls -la "$out_dir"

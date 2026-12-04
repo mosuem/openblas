@@ -10,6 +10,7 @@ import 'package:openblas_lapacke/src/hook_helpers/build_options.dart';
 import 'package:openblas_lapacke/src/hook_helpers/fetcher.dart';
 import 'package:openblas_lapacke/src/hook_helpers/hashes.dart'
     show fileHashes, version;
+import 'package:openblas_lapacke/src/hook_helpers/prebuilt.dart';
 import 'package:openblas_lapacke/src/hook_helpers/target.dart';
 
 /// Entry point for the `openblas` native build hook.
@@ -218,6 +219,12 @@ Uri _resolveLocalLibraryUri({
   );
 }
 
+/// Adds the prebuilt libraries pinned in [hashes].
+///
+/// When linking is enabled (`dart build`, and Flutter's profile and release
+/// builds) and the static libraries of [target] are pinned, sends those to
+/// hook/link.dart, which links dynamic libraries with only the functions the
+/// application uses. Otherwise bundles the dynamic libraries.
 Future<void> _addFetchedAssets({
   required BuildInput input,
   required BuildOutputBuilder output,
@@ -227,65 +234,30 @@ Future<void> _addFetchedAssets({
   required String releaseVersion,
   required ArtifactFetcher fetcher,
 }) async {
-  final validatedVersion = OpenBlasBuildOptions.validateReleaseVersion(
-    releaseVersion,
+  final static =
+      input.config.linkingEnabled && hasPinnedStaticLibraries(target, hashes);
+  final libraries = await fetchPrebuiltLibraries(
+    outputDirectoryShared: input.outputDirectoryShared,
+    target: target,
+    options: options,
+    hashes: hashes,
+    releaseVersion: releaseVersion,
+    fetcher: fetcher,
+    static: static,
   );
-  final expectedCblasHash = hashes[target.cblasArtifactName];
-  if (expectedCblasHash == null) {
-    throw StateError(
-      'Missing pinned SHA-256 digest for ${target.cblasArtifactName} '
-      'in hashes.dart.',
+
+  for (final (name, file) in [
+    (cblasAssetName, libraries.cblas),
+    (lapackeAssetName, libraries.lapacke),
+  ]) {
+    output.assets.code.add(
+      CodeAsset(
+        package: input.packageName,
+        name: name,
+        linkMode: static ? StaticLinking() : DynamicLoadingBundled(),
+        file: file,
+      ),
+      routing: static ? ToLinkHook(input.packageName) : const ToAppBundle(),
     );
   }
-
-  final expectedLapackeHash = hashes[target.lapackeArtifactName];
-  if (expectedLapackeHash == null) {
-    throw StateError(
-      'Missing pinned SHA-256 digest for ${target.lapackeArtifactName} '
-      'in hashes.dart.',
-    );
-  }
-
-  final cblasFile = await fetcher.fetchVerified(
-    outputDirectoryShared: input.outputDirectoryShared,
-    version: validatedVersion,
-    targetKey: target.targetKey,
-    artifactName: target.cblasArtifactName,
-    canonicalFileName: target.cblasCanonicalName,
-    downloadUri: options.artifactUri(
-      validatedVersion,
-      target.cblasArtifactName,
-    ),
-    expectedSha256: expectedCblasHash,
-  );
-
-  final lapackeFile = await fetcher.fetchVerified(
-    outputDirectoryShared: input.outputDirectoryShared,
-    version: validatedVersion,
-    targetKey: target.targetKey,
-    artifactName: target.lapackeArtifactName,
-    canonicalFileName: target.lapackeCanonicalName,
-    downloadUri: options.artifactUri(
-      validatedVersion,
-      target.lapackeArtifactName,
-    ),
-    expectedSha256: expectedLapackeHash,
-  );
-
-  output.assets.code.add(
-    CodeAsset(
-      package: input.packageName,
-      name: cblasAssetName,
-      linkMode: DynamicLoadingBundled(),
-      file: cblasFile,
-    ),
-  );
-  output.assets.code.add(
-    CodeAsset(
-      package: input.packageName,
-      name: lapackeAssetName,
-      linkMode: DynamicLoadingBundled(),
-      file: lapackeFile,
-    ),
-  );
 }
