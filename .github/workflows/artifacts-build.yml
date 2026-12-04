@@ -600,7 +600,7 @@ jobs:
       - name: Tree-shake through the link hook (fetch mode, dart build cli)
         if: runner.os != 'Windows'
         run: |
-          bash openblas/.github/scripts/tree_shaking_smoke.sh openblas prebuilt tree-shaking
+          bash -x openblas/.github/scripts/tree_shaking_smoke.sh openblas prebuilt tree-shaking
 
   release:
     name: Verify checksums and publish GitHub Release

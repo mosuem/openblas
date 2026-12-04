@@ -43,15 +43,18 @@ python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$work_dir/release" \
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 port=""
-for _ in $(seq 50); do
+# Python can take a while to start on a cold runner.
+for _ in $(seq 300); do
   port="$(sed -nE 's/^Serving HTTP on .* port ([0-9]+) .*/\1/p' "$work_dir/http.log")"
   [[ -n "$port" ]] && break
   sleep 0.2
 done
 if [[ -z "$port" ]]; then
+  echo "The HTTP server did not start:" >&2
   cat "$work_dir/http.log" >&2
   exit 1
 fi
+echo "Serving $work_dir/release on port $port"
 
 # A copy of the package which pins the libraries in prebuilt-dir.
 mkdir -p "$work_dir/openblas"
