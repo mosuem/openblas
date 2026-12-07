@@ -1,3 +1,7 @@
+## 0.1.5-wip
+
+- Move `path` to `dev_dependencies`, as only the tests and tools use it.
+
 ## 0.1.4
 
 - Tree-shake the native libraries when linking is enabled (`dart build cli`, and Flutter profile and release builds): the build hook downloads static libraries, and the new link hook links them with only the functions the app uses. This needs a C toolchain, and falls back to the prebuilt dynamic libraries otherwise. Windows is not tree-shaken. The prebuilt binaries now include the static libraries.
