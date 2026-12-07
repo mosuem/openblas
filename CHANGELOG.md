@@ -3,6 +3,7 @@
 - Tree-shake the native libraries when linking is enabled (`dart build cli`, and Flutter profile and release builds): the build hook downloads static libraries, and the new link hook links them with only the functions the app uses. This needs a C toolchain, and falls back to the prebuilt dynamic libraries otherwise. Windows is not tree-shaken. The prebuilt binaries now include the static libraries.
 - Fix a crash in `solve`, `inverse`, `lu`, and other LU-based functions on matrices larger than ~100x100 with more than one OpenBLAS thread (the default), where the parallel LU factorization overflowed the stack of the thread running the isolate. The prebuilt OpenBLAS now allocates its job arrays on the heap.
 - Fix a hang when an app starts a process while another isolate is in a multi-threaded OpenBLAS call: the prebuilt OpenBLAS no longer shuts down its thread pool when the process forks.
+- Document that on Windows, multi-threaded calls from several isolates at the same time can crash or hang in the OpenBLAS thread server.
 
 ## 0.1.3
 

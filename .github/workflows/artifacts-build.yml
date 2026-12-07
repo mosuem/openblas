@@ -596,7 +596,13 @@ jobs:
         run: |
           mkdir -p test
           cp ../openblas/test/thread_stack_test.dart ../openblas/test/fork_test.dart test/
-          dart test --run-skipped test/thread_stack_test.dart test/fork_test.dart
+          # On Windows, multi-threaded calls from two isolates at the same
+          # time crash or hang the OpenBLAS thread server (see README.md), so
+          # run the files one after the other there. fork_test.dart is
+          # skipped on Windows, which has no fork.
+          concurrency=()
+          if [[ "$RUNNER_OS" == "Windows" ]]; then concurrency=(-j 1); fi
+          dart test --run-skipped "${concurrency[@]}" test/thread_stack_test.dart test/fork_test.dart
 
       # Serves the artifacts as a release and runs `dart build cli`, so that
       # hook/link.dart links tree-shaken libraries from the static libraries.
