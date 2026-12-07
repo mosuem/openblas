@@ -35,7 +35,7 @@ from the OpenBLAS version that `artifacts-build.yml` pins.
 
 ## Updates and releases
 
-1. Every Monday, `upstream-update.yml` checks for a new OpenBLAS release. If
+1. Every day, `upstream-update.yml` checks for a new OpenBLAS release. If
    there is one, it opens a pull request which updates the pinned tarball
    (version and SHA-256) and the changelog.
 2. Once that is merged, `artifacts-build.yml` publishes the new libraries and
