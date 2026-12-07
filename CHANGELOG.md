@@ -4,6 +4,7 @@
 - Fix a crash in `solve`, `inverse`, `lu`, and other LU-based functions on matrices larger than ~100x100 with more than one OpenBLAS thread (the default), where the parallel LU factorization overflowed the stack of the thread running the isolate. The prebuilt OpenBLAS now allocates its job arrays on the heap.
 - Fix a hang when an app starts a process while another isolate is in a multi-threaded OpenBLAS call: the prebuilt OpenBLAS no longer shuts down its thread pool when the process forks.
 - Document that on Windows, multi-threaded calls from several isolates at the same time can crash or hang in the OpenBLAS thread server.
+- Use the prebuilt libraries of `binaries-0.3.34-20261207-557d13cc77a5`.
 
 ## 0.1.3
 

@@ -8,51 +8,87 @@
 //    dart run tool/regenerate_hashes.dart --version <tag>
 //
 
-const String version = 'binaries-0.3.34-20261203-01dd0ff88df8';
+const String version = 'binaries-0.3.34-20261207-557d13cc77a5';
 
 const Map<String, String> fileHashes = <String, String>{
   'libopenblas-linux-x64.so':
-      '3b2016d35febe1ccb9cb413062fa9a7beb2118254d9c9e08f42779c16e8abae1',
+      '4f9905137daa8ead442c237eb23cd2d5d403ffe4d6cade8ed2a1fc208724e3d8',
   'liblapacke-linux-x64.so':
       'ba65a173bbb45e330524d5b038daa0752a7b64656efb4b04713004880ee5638c',
+  'libopenblas-linux-x64.a':
+      'cd9ab726623faf7db46c28ef334fdac14296a83663e66b149b19e4371fa0b8f3',
+  'liblapacke-linux-x64.a':
+      '36422331b54a45d698ece3419b401db247b3f7250ce3762dad0ec6e123e99683',
   'libopenblas-linux-arm64.so':
-      'ab3a563b5502e7a994187886a145084c93ee555663c3ed434d5f883e5bb2cc53',
+      '142c0bd2a725098a9939ba8f8502c7b6955c100466ac89217b9e5835ecb1d5cc',
   'liblapacke-linux-arm64.so':
       '61d6e55a1540d93e21f07fd09aa3d94b62fb9e3fda0ed75d6aaa739d04217191',
+  'libopenblas-linux-arm64.a':
+      'dc80044b76e7d3c8c2e3956a7c9018a1a97fc315834cac3429552e510ba86d06',
+  'liblapacke-linux-arm64.a':
+      '33ce860265ff31c55af085607c6527191f03e0676f779c60be735f18ebf27942',
   'libopenblas-macos-arm64.dylib':
-      '88a8e3191bdba7d5f570df113cfa784d4185feeab7dc0cfda89f101decfbd948',
+      '9de218ff11a98803e522ff852a0a51e7de3ff38f199394f21551935f76dbc5f8',
   'liblapacke-macos-arm64.dylib':
       'ca2b4244e63db4e46d6dffb9df3772693672f8edb4325d35ac0caa942720f4ab',
+  'libopenblas-macos-arm64.a':
+      'f029e363df7d243fbcfc714f54c4c5d5fd66def02c2af90de122f4b98361d876',
+  'liblapacke-macos-arm64.a':
+      'ad5e496dcf755312a4cf84c3af81499dc1c382d3cce4ef06b49b1fefa6b2092f',
   'libopenblas-macos-x64.dylib':
-      'bd336378e4cec3fc65b0782ff942f319760245167ca2d8bc15123cf702633f3a',
+      '44fed6be88d10f833fab48bb2883b9905c859d29911aa8a1713235c42dcb4ecc',
   'liblapacke-macos-x64.dylib':
       'a4172077f54858d680c71d160b138928f0a2b10856617f78f405fe099c135659',
+  'libopenblas-macos-x64.a':
+      'aa674dc13f38733c0001b09936cda5d3e79ea0dfc70c07abb0c2bec54904fbe1',
+  'liblapacke-macos-x64.a':
+      'ad012e88ce9f03059c0dda533dffcf52ae3d8e54b3d55bd104aef4351c477fd6',
   'openblas-windows-x64.dll':
-      '5c7a2b3b4e7dcbbe48bc3188cd4372f4417be8b08491697e6848c44caadc619b',
+      'abf64aa2c2cfb34271f7f1af1c38a72533386bc601baee41ce596f515bb946c1',
   'lapacke-windows-x64.dll':
-      'd50afa7b5b7b41bbc99b3bfc66d91bb3602a2ebcd00f8985726507cbe85fdee9',
+      'f52fd469761be6c21a30875dc4e19f279e594ebe0aa02ecf3223fd54a44de412',
   'openblas-windows-arm64.dll':
-      'bb2e9bfb44edca60b854f2106f072434333073ec8a619adb95f0cc0cfbb434f3',
+      '14068215781aee06cf47aac18bef0e217822c83e0023028d71c794ec30412768',
   'lapacke-windows-arm64.dll':
-      '26b76c2046588689ed292e5acfbfee114f2b415974b5128eadbc3921a95bee29',
+      '20fd9e4a4fcde69ac1599417927c09468b27605c2813e8ad2bc2bef8c26f8e9a',
   'libopenblas-android-arm64.so':
-      'f7356aabfb587f96dad49e9e4b46d1c365dd6632559adc72535852eed9e356d0',
+      '1b1b534eb9b92f46cfe5bba548ff033cf6f6d9ace5f1d9d548d9e1e0c49977d5',
   'liblapacke-android-arm64.so':
       '2f373980d0747ade79bb90809098189d37733423b836e9119f6bd5a2d38add8c',
+  'libopenblas-android-arm64.a':
+      '7449764b04309f5d13a13e18aec10bec3e14710e43f5c80765141036c88856a5',
+  'liblapacke-android-arm64.a':
+      'f20a4d68eb30b23636ce4fe7948963c49ace1de228065e43ae00a3e49ceb7bfc',
   'libopenblas-android-x64.so':
-      '53737eb1326c0c8bd2612c7d3637a97bdb418e16dfe601c26f9d8f74727a6f8e',
+      '55285c178939f842d15a0c070584b2881e0c9dac5c8e54a027b8a864cffd61f0',
   'liblapacke-android-x64.so':
       '026985b7852c0d0ee58dcfe67e481f233f1be832b81627554bd21dec1d9eb430',
+  'libopenblas-android-x64.a':
+      '9f8fcc1fad99f6fa95c31f475037447bf56a3d832d3e47cab1613dd0b0f67846',
+  'liblapacke-android-x64.a':
+      '32a20fdd74ee2b312f1df218fd9594374c680c9acb3b7abbaf51a12ea5745301',
   'libopenblas-ios-arm64.dylib':
-      '9b3d9faadd848a0834021cf61d8affb238aaf3d2237f2dcee3db65418e0118ed',
+      '7efb670a5c21095734259b97fb6336267a7927fbb39ba7b74449b11d225c7989',
   'liblapacke-ios-arm64.dylib':
       'b73dcb56d4c7383188514d835d6065ce234b265c16339f0dfab3d3af5ed6d72e',
+  'libopenblas-ios-arm64.a':
+      'a830b903b9dd610e401b7040a8889648b2c94e98e9070904b80aa824479be91e',
+  'liblapacke-ios-arm64.a':
+      '20b38738cf71b6e3f7e7aa3bb215330a5906069437b2f608bcf670b59a8cebf0',
   'libopenblas-ios-arm64-sim.dylib':
-      '9b2f4a38a77e0754616eb453b709fcf3147a98435d5480704bf8f73176205229',
+      '28b4f2a86d3271a07c073dee70fab84584638df20eabb2de0599d4d2991e1d6b',
   'liblapacke-ios-arm64-sim.dylib':
       '9c0927fee77407431a69ef007a6a7da0c1588ac5670641bb95655846c8aba451',
+  'libopenblas-ios-arm64-sim.a':
+      '53e27d4c66d5f7107808924653b9b0a0d9fa0c337fb6fff51c8a73fed42f7df4',
+  'liblapacke-ios-arm64-sim.a':
+      'ed23de9d875356d530825f55a063781be5fc12f5018c0f05c6622dec0ae6463d',
   'libopenblas-ios-x64-sim.dylib':
-      '0a806f80a28b7e0199c94249f04fb6ecb63c0c95c97990405d1bfead17533e89',
+      'a053ecb597478a220d4812f85950cfac5880ee523d3a439b650ff19f6ca508ac',
   'liblapacke-ios-x64-sim.dylib':
       'c86052122c9694b37b1623290c9a6d6fd343b590f92eee4c1c05ece0107436f4',
+  'libopenblas-ios-x64-sim.a':
+      'bc931fa280c6e21f60d8de94f23ad1f3b6e23012627315d00a4ce790d6ed071d',
+  'liblapacke-ios-x64-sim.a':
+      'a21e8831a901ca33d7e4a87b2113df96b0ab1e3d02372e2ae29bd04d5ad81f6d',
 };
