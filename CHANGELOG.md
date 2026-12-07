@@ -1,6 +1,7 @@
 ## 0.1.5-wip
 
 - Move `path` to `dev_dependencies`, as only the tests and tools use it.
+- Add topics to the pubspec.
 
 ## 0.1.4
 

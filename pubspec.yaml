@@ -4,6 +4,12 @@ description: >-
   linear algebra API on top. Ships the native libraries via native assets.
 version: 0.1.5-wip
 repository: https://github.com/mosuem/openblas
+topics:
+  - linear-algebra
+  - blas
+  - lapack
+  - ffi
+  - native-assets
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
