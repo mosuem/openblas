@@ -81,6 +81,13 @@ hooks:
 `buildMode: local` bundles your own builds instead, from `localOpenblasPath`
 and `localLapackePath`, or from a `localPath` directory.
 
+## Isolates
+
+All isolates share one OpenBLAS with one thread pool, and `setNumThreads`
+applies to all of them. On Windows, multi-threaded calls from several isolates
+at the same time can crash or hang in the OpenBLAS thread server, so either
+call OpenBLAS from one isolate at a time there, or use `setNumThreads(1)`.
+
 ## Tree-shaking
 
 When linking is enabled (`dart build cli`, and Flutter profile and release
