@@ -51,6 +51,11 @@ Jobs which GitHub cancels because no runner picked them up are re-run by
 
 To release other changes, run `release.yml` by hand.
 
+Dependabot opens a weekly pull request which updates the GitHub Actions. These
+do not merge themselves, merge them once the checks pass. If one changes
+`artifacts-build.yml`, merging it publishes and pins new libraries like any
+other change to the native build.
+
 ## Setup
 
 - The `PR_TOKEN` repository secret holds a token with contents,

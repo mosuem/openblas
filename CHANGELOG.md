@@ -1,3 +1,7 @@
+## 0.1.6-wip
+
+- Fix the name of the `localCblasPath` user-define in the README.
+
 ## 0.1.5
 
 - Move `path` to `dev_dependencies`, as only the tests and tools use it.

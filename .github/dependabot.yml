@@ -1,0 +1,17 @@
+# Keeps the GitHub Actions up to date, like the dart-lang repositories do.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels:
+      - dependencies
+      - skip-changelog-check
+    groups:
+      github-actions:
+        patterns:
+          - "*"

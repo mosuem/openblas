@@ -78,7 +78,7 @@ hooks:
       # lapackeLibrary: /opt/homebrew/opt/openblas/lib/libopenblas.dylib
 ```
 
-`buildMode: local` bundles your own builds instead, from `localOpenblasPath`
+`buildMode: local` bundles your own builds instead, from `localCblasPath`
 and `localLapackePath`, or from a `localPath` directory.
 
 ## Isolates
