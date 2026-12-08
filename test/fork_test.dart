@@ -60,6 +60,8 @@ void main() {
       // Otherwise the test would not have tested anything.
       expect(processes, greaterThan(0));
     },
-    timeout: const Timeout(Duration(minutes: 2)),
+    // Other test files may solve in several isolates at the same time, which
+    // slows this down a lot on small machines.
+    timeout: const Timeout(Duration(minutes: 5)),
   );
 }

@@ -93,10 +93,16 @@ void main() {
   // The Windows thread server of upstream OpenBLAS crashes or hangs when
   // several threads use it at the same time. The prebuilt libraries let only
   // one thread at a time use it (see .github/scripts/fetch_openblas.sh).
-  test('parallel LAPACK drivers run in several isolates at once', () async {
-    final residuals = await Future.wait([
-      for (var i = 0; i < 4; i++) Isolate.run(_factorize),
-    ]);
-    expect(residuals, everyElement(lessThan(1e-8)));
-  });
+  test(
+    'parallel LAPACK drivers run in several isolates at once',
+    () async {
+      final residuals = await Future.wait([
+        for (var i = 0; i < 4; i++) Isolate.run(_factorize),
+      ]);
+      expect(residuals, everyElement(lessThan(1e-8)));
+    },
+    // The isolates take turns on the shared thread pool, and its threads spin
+    // while they wait, which is slow on small machines.
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 }
