@@ -1,4 +1,4 @@
-## 0.1.7-wip
+## 0.1.7
 
 - Use the prebuilt libraries of `binaries-0.3.34-20261208-3cf6debfd561`.
 
