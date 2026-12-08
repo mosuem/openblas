@@ -728,11 +728,12 @@ jobs:
 
       # lib/src/hook_helpers/hashes.dart pins the assets by hash, so a
       # release's assets are never replaced. Delete a failed release to
-      # rebuild a commit.
+      # rebuild a commit. Prefers PR_TOKEN, as the default token cannot
+      # always create releases in runs triggered by a push.
       - name: Create the GitHub Release
         if: steps.tag.outputs.publish == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PR_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
           COMMIT: ${{ github.sha }}
           RELEASE_TAG: ${{ steps.tag.outputs.tag }}
