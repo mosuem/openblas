@@ -79,7 +79,7 @@ jobs:
     outputs:
       native: ${{ steps.diff.outputs.native }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -130,7 +130,7 @@ jobs:
             lapacke_static: liblapacke-linux-arm64.a
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify OpenBLAS sources
         run: bash .github/scripts/fetch_openblas.sh openblas-src
@@ -158,9 +158,11 @@ jobs:
           gcc -O1 -o smoke_test .github/scripts/smoke_test.c -ldl -lm
           ./smoke_test "$PWD/smoke"
           OPENBLAS_NUM_THREADS=1 ./smoke_test "$PWD/smoke"
+          gcc -O1 -o concurrency_test .github/scripts/concurrency_test.c -ldl -lm -lpthread
+          timeout 600 ./concurrency_test "$PWD/smoke" 4 20
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_key }}
           path: artifacts/*
@@ -197,7 +199,7 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment_target }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify OpenBLAS sources
         run: bash .github/scripts/fetch_openblas.sh openblas-src
@@ -228,9 +230,11 @@ jobs:
               exit 1
             fi
           done
+          clang -O1 -o concurrency_test .github/scripts/concurrency_test.c
+          ./concurrency_test "$PWD/smoke" 4 20
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_key }}
           path: artifacts/*
@@ -271,7 +275,7 @@ jobs:
             lapacke_static: liblapacke-ios-x64-sim.a
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify OpenBLAS sources
         run: bash .github/scripts/fetch_openblas.sh openblas-src
@@ -293,7 +297,7 @@ jobs:
             "artifacts/${{ matrix.openblas_static }}" "artifacts/${{ matrix.lapacke_static }}"
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_key }}
           path: artifacts/*
@@ -326,7 +330,7 @@ jobs:
             lapacke_static: liblapacke-android-x64.a
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
@@ -381,7 +385,7 @@ jobs:
             "artifacts/${{ matrix.openblas_static }}" "artifacts/${{ matrix.lapacke_static }}"
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_key }}
           path: artifacts/*
@@ -419,7 +423,7 @@ jobs:
         shell: msys2 {0}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup MSYS2 MinGW toolchain
         uses: msys2/setup-msys2@v2
@@ -505,9 +509,11 @@ jobs:
           cc -O1 -o smoke_test.exe .github/scripts/smoke_test.c
           ./smoke_test.exe "$(cygpath -w "$PWD/smoke")"
           OPENBLAS_NUM_THREADS=1 ./smoke_test.exe "$(cygpath -w "$PWD/smoke")"
+          cc -O1 -o concurrency_test.exe .github/scripts/concurrency_test.c
+          timeout 600 ./concurrency_test.exe "$(cygpath -w "$PWD/smoke")" 4 20
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_key }}
           path: artifacts/*
@@ -541,12 +547,12 @@ jobs:
         shell: bash
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: openblas
 
       - name: Download ${{ matrix.target_key }} artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.target_key }}
           path: prebuilt
@@ -588,7 +594,8 @@ jobs:
 
       # The package's own tests use the system OpenBLAS, so run the tests of
       # the multi-threaded drivers and the fork handler against the freshly
-      # built libraries.
+      # built libraries. The two files run at the same time, so that several
+      # isolates make multi-threaded calls at once.
       - name: Run the parallel LAPACK tests against the artifacts
         working-directory: consumer
         # A regression would hang instead of failing.
@@ -596,13 +603,7 @@ jobs:
         run: |
           mkdir -p test
           cp ../openblas/test/thread_stack_test.dart ../openblas/test/fork_test.dart test/
-          # On Windows, multi-threaded calls from two isolates at the same
-          # time crash or hang the OpenBLAS thread server (see README.md), so
-          # run the files one after the other there. fork_test.dart is
-          # skipped on Windows, which has no fork.
-          concurrency=()
-          if [[ "$RUNNER_OS" == "Windows" ]]; then concurrency=(-j 1); fi
-          dart test --run-skipped "${concurrency[@]}" test/thread_stack_test.dart test/fork_test.dart
+          dart test --run-skipped test/thread_stack_test.dart test/fork_test.dart
 
       # Serves the artifacts as a release and runs `dart build cli`, so that
       # hook/link.dart links tree-shaken libraries from the static libraries.
@@ -617,10 +618,10 @@ jobs:
     needs: [build-linux, build-macos, build-ios, build-android, build-windows, dart-smoke]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           # Only the per-target libraries: a re-run also sees the artifacts
           # uploaded by earlier attempts of this run.
@@ -720,7 +721,7 @@ jobs:
           cat hashes.generated.dart
 
       - name: Upload generated hashes.dart
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hashes-dart
           path: hashes.generated.dart
@@ -788,7 +789,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false
@@ -817,7 +818,7 @@ jobs:
 
       - name: Create pull request
         id: create-pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.PR_TOKEN || github.token }}
           base: main

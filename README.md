@@ -84,9 +84,12 @@ and `localLapackePath`, or from a `localPath` directory.
 ## Isolates
 
 All isolates share one OpenBLAS with one thread pool, and `setNumThreads`
-applies to all of them. On Windows, multi-threaded calls from several isolates
-at the same time can crash or hang in the OpenBLAS thread server, so either
-call OpenBLAS from one isolate at a time there, or use `setNumThreads(1)`.
+applies to all of them. Any number of isolates can call OpenBLAS at the same
+time. On Windows, the prebuilt libraries let only one multi-threaded call at a
+time use the thread pool, and the others wait for their turn, as the upstream
+Windows thread server crashes or hangs otherwise. The OpenBLAS `NUM_PARALLEL`
+build option does not help there, as only the OpenMP thread server uses it.
+To run calls in parallel on Windows, use `setNumThreads(1)` in all isolates.
 
 ## Tree-shaking
 

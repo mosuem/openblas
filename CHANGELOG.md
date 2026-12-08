@@ -1,6 +1,7 @@
 ## 0.1.6-wip
 
 - Fix the name of the `localCblasPath` user-define in the README.
+- Fix crashes and hangs on Windows when several isolates make multi-threaded calls at the same time: the prebuilt OpenBLAS now lets only one calling thread at a time use its thread pool.
 
 ## 0.1.5
 
