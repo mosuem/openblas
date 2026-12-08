@@ -39,10 +39,10 @@ hooks:
   algebraic invariants (reconstruction, orthogonality, residuals).
 
 `test/thread_stack_test.dart` runs the multi-threaded LAPACK drivers on large
-matrices. It is tagged `serial` and skipped by `dart test`, as forking a
-process in another test (such as the oracle) while it runs shuts down the
-OpenBLAS thread pool and hangs it. Run it separately with
-`dart test --run-skipped -t serial`.
+matrices, also in several isolates at once. It is tagged `serial` and skipped
+by `dart test`, as forking a process in another test (such as the oracle)
+while it runs shuts down the OpenBLAS thread pool and hangs it. Run it
+separately with `dart test --run-skipped -t serial`.
 
 `test/fork_test.dart` checks that starting a process does not hang a
 multi-threaded call in another isolate. It is tagged `prebuilt`, as only the

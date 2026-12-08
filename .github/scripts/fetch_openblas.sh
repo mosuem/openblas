@@ -111,3 +111,43 @@ if grep -q 'BLASFUNC(blas_thread_shutdown), NULL' "$memory" ||
   exit 1
 fi
 echo "Patched the fork handlers in $memory"
+
+# The Windows thread server (blas_server_win32.c) has one job queue for all
+# threads which call OpenBLAS, and multi-threaded calls from several of them
+# at the same time crash with an access violation (x64) or hang (arm64), for
+# example when several Dart isolates call it at once. NUM_PARALLEL does not
+# help, as only the OpenMP server uses it. Instead, let only one calling thread
+# at a time use the thread pool: a thread enters a process-wide critical
+# section in exec_blas_async, and leaves it in the matching
+# exec_blas_async_wait. Other callers wait for their turn, like the level 3
+# BLAS drivers already do on every platform (level3_thread_lock.c). Critical
+# sections are recursive, so nested calls from the same thread work.
+server="$dest/driver/others/blas_server_win32.c"
+perl -0pi -e '
+  my $helpers = <<"EOC";
+static CRITICAL_SECTION openblas_dart_caller_lock;
+static INIT_ONCE openblas_dart_caller_once = INIT_ONCE_STATIC_INIT;
+
+static BOOL CALLBACK openblas_dart_caller_init(PINIT_ONCE once, PVOID param,
+                                               PVOID *context) {
+  InitializeCriticalSection(&openblas_dart_caller_lock);
+  return TRUE;
+}
+
+static void openblas_dart_caller_enter(void) {
+  InitOnceExecuteOnce(&openblas_dart_caller_once, openblas_dart_caller_init,
+                      NULL, NULL);
+  EnterCriticalSection(&openblas_dart_caller_lock);
+}
+
+EOC
+  my $n = 0;
+  $n += s{^(int exec_blas_async\(BLASLONG pos, blas_queue_t \*queue\)\{\r?\n)}{$helpers$1  openblas_dart_caller_enter();\n}m;
+  $n += s{(Completely Done\.\\n\\n"\);\r?\n#endif\r?\n)}{$1\n  LeaveCriticalSection(&openblas_dart_caller_lock);\n}s;
+  die "patched $n of 2 places\n" unless $n == 2;
+' "$server"
+if [[ "$(grep -c 'openblas_dart_caller' "$server")" -ne 9 ]]; then
+  echo "failed to patch the thread server in $server" >&2
+  exit 1
+fi
+echo "Patched the thread server in $server"

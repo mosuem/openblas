@@ -6,9 +6,9 @@
 // hung that call. The prebuilt libraries patch the handler (see
 // .github/scripts/fetch_openblas.sh); system libraries are not patched, so
 // this is tagged `prebuilt` (see dart_test.yaml) and only run against the
-// prebuilt libraries. Windows has no fork.
+// prebuilt libraries. Windows has no fork, but there it still checks that
+// the solving isolate does not crash or hang.
 @Tags(['prebuilt'])
-@TestOn('!windows')
 library;
 
 import 'dart:async';
