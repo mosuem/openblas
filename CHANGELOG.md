@@ -1,3 +1,7 @@
+## 0.1.7-wip
+
+- Use the prebuilt libraries of `binaries-0.3.34-20261208-3cf6debfd561`.
+
 ## 0.1.6
 
 - Fix the name of the `localCblasPath` user-define in the README.
